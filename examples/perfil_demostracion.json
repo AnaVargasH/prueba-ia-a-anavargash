@@ -1,0 +1,17 @@
+{
+  "company": "Lumina Pay (perfil de demostración)",
+  "reference_date": "2026-12-10",
+  "roles": ["Acquirer"],
+  "countries": ["CO", "MX"],
+  "systems": [
+    "Authorization Switch",
+    "Disputes Portal",
+    "Terminal Gateway",
+    "Fraud Monitoring"
+  ],
+  "brands": {
+    "Visa": {"countries": ["CO"]},
+    "Mastercard": {"countries": ["CO", "MX"]}
+  },
+  "dataset_note": "Perfil sintético creado para comprobar la aplicación. No corresponde al perfil oficial de la prueba."
+}

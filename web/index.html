@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#142c3d">
+    <title>Lumina · Análisis de mandatos</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <header class="masthead">
+        <div class="masthead-inner">
+            <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Lumina</div>
+            <span class="workspace">Panel local</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <header class="page-head">
+            <div>
+                <h1>Análisis de mandatos</h1>
+                <p>Consulta vigencias, aplicabilidad y evidencia de cada documento.</p>
+            </div>
+            <div class="exports" id="exports" hidden aria-label="Exportar informe">
+                <button id="download-json" class="button secondary" type="button">JSON</button>
+                <button id="download-summary" class="button secondary" type="button">Resumen MD</button>
+                <button id="download-xlsx" class="button primary" type="button">Descargar Excel</button>
+            </div>
+        </header>
+
+        <div class="layout">
+            <aside class="sidebar">
+                <section class="card intake" aria-labelledby="intake-title">
+                    <h2 id="intake-title">Nuevo análisis</h2>
+                    <form id="upload-form">
+                        <div class="field">
+                            <label for="documents">Documentos</label>
+                            <input type="file" id="documents" name="documents" accept=".pdf,.docx,.txt,.md,.markdown,.eml,.json" aria-describedby="document-help" multiple required>
+                            <p class="field-help" id="document-help">PDF, DOCX, TXT, Markdown, EML o JSON. Hasta 50 archivos.</p>
+                            <ul class="file-list" id="selected-documents" hidden></ul>
+                        </div>
+                        <div class="field">
+                            <label for="profile">Perfil de empresa</label>
+                            <input type="file" id="profile" name="profile" accept=".json,application/json" aria-describedby="profile-help">
+                            <p class="field-help" id="profile-help">Archivo JSON con el alcance de operación.</p>
+                        </div>
+                        <button class="button primary submit" type="submit" id="submit">Analizar documentos</button>
+                        <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
+                    </form>
+                </section>
+                <section class="card context" id="run-context" aria-labelledby="context-title" hidden>
+                    <h2 id="context-title">Informe activo</h2>
+                    <p id="source-label"></p>
+                    <ul class="file-list" id="source-files" hidden></ul>
+                </section>
+            </aside>
+
+            <div class="workspace-content">
+                <section class="card empty" id="empty-state" aria-live="polite">
+                    <div class="empty-icon" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <h2 id="empty-title">Cargando informe</h2>
+                    <p id="empty-description"></p>
+                </section>
+
+                <div id="results" hidden>
+                    <div class="metrics" id="metrics" aria-label="Indicadores del análisis"></div>
+                    <section class="card list-card" aria-labelledby="results-title">
+                        <div class="list-head">
+                            <div>
+                                <h2 id="results-title">Mandatos analizados</h2>
+                                <p id="result-count" role="status"></p>
+                            </div>
+                            <div class="filters">
+                                <label class="sr-only" for="search">Buscar por título, ID o marca</label>
+                                <input type="search" id="search" placeholder="Buscar mandato">
+                                <label class="sr-only" for="alert-filter">Filtrar por nivel</label>
+                                <select id="alert-filter"><option value="">Todas las alertas</option></select>
+                            </div>
+                        </div>
+                        <div id="mandate-list" class="mandate-list"></div>
+                        <p id="no-results" class="no-results" hidden>Sin coincidencias con estos filtros.</p>
+                    </section>
+
+                    <details class="card summary-card" id="report-summary" hidden>
+                        <summary>Resumen ejecutivo</summary>
+                        <pre id="summary-text"></pre>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

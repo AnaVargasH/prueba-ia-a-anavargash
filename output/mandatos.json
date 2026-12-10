@@ -1,0 +1,478 @@
+[
+  {
+    "mandate_id": "DEMO-VIS-01",
+    "brand": "Visa",
+    "title": "Acquirer reference field in authorization messages",
+    "effective_date": "2026-12-20",
+    "days_to_effective": 10,
+    "audience": [
+      "acquirer"
+    ],
+    "is_mandated": true,
+    "applies_to_company": "yes",
+    "applies_reason": "La marca, los roles y los mercados expresos coinciden con el perfil.",
+    "countries_in_footprint": [
+      "CO"
+    ],
+    "systems_impacted": [
+      "Authorization Switch",
+      "authorization"
+    ],
+    "penalty": {
+      "stated": true,
+      "text": "Penalty: USD 250 per noncompliant batch."
+    },
+    "alert_level": "CRITICAL",
+    "alert_reason": "La obligación entra en vigor en 10 días.",
+    "discrepancies": [],
+    "open_questions": [],
+    "evidence": [
+      {
+        "claim": "brand",
+        "quote": "Brand: Visa"
+      },
+      {
+        "claim": "mandate_id",
+        "quote": "Mandate ID: DEMO-VIS-01"
+      },
+      {
+        "claim": "title",
+        "quote": "Acquirer reference field in authorization messages"
+      },
+      {
+        "claim": "audience",
+        "quote": "Audience: Acquirers"
+      },
+      {
+        "claim": "countries_in_footprint",
+        "quote": "Countries: Colombia"
+      },
+      {
+        "claim": "systems_impacted",
+        "quote": "Systems: Authorization Switch"
+      },
+      {
+        "claim": "systems_impacted",
+        "quote": "Acquirers must include the new acquirer reference in authorization messages for the stated scope."
+      },
+      {
+        "claim": "effective_date",
+        "quote": "Effective date: 2026-12-20"
+      },
+      {
+        "claim": "is_mandated",
+        "quote": "Mandatory: true"
+      },
+      {
+        "claim": "penalty",
+        "quote": "Penalty: USD 250 per noncompliant batch."
+      },
+      {
+        "claim": "required_action",
+        "quote": "Acquirers must include the new acquirer reference in authorization messages for the stated scope."
+      }
+    ],
+    "recommended_actions": [
+      "Asignar responsable y revisar el plan de cumplimiento para el alcance coincidente.",
+      "El mandato pide incorporar elementos de campos y referencias y autorización de pagos. Revisar la cláusula citada.",
+      "Validar con Tecnología qué cambios y pruebas requieren los sistemas citados."
+    ]
+  },
+  {
+    "mandate_id": "DEMO-MC-02",
+    "brand": "Mastercard",
+    "title": "Dispute evidence receipt",
+    "effective_date": "2027-01-19",
+    "days_to_effective": 40,
+    "audience": [
+      "acquirer"
+    ],
+    "is_mandated": true,
+    "applies_to_company": "yes",
+    "applies_reason": "La marca, los roles y los mercados expresos coinciden con el perfil.",
+    "countries_in_footprint": [
+      "CO",
+      "MX"
+    ],
+    "systems_impacted": [
+      "Disputes Portal",
+      "disputes"
+    ],
+    "penalty": {
+      "stated": false,
+      "text": null
+    },
+    "alert_level": "HIGH",
+    "alert_reason": "La obligación entra en vigor en 40 días.",
+    "discrepancies": [
+      "Fechas de vigencia o cumplimiento distintas: 2027-01-19, 2027-01-29. Para priorizar se usa la más temprana (2027-01-19)."
+    ],
+    "open_questions": [
+      {
+        "question": "¿Cuál fecha corresponde al alcance de la empresa y cuál versión del documento prevalece?",
+        "ask_to": "Schemes"
+      },
+      {
+        "question": "¿Existe una penalización monetaria y cuál es el importe documentado?",
+        "ask_to": "Finanzas-Pricing"
+      }
+    ],
+    "evidence": [
+      {
+        "claim": "brand",
+        "quote": "Brand: Mastercard"
+      },
+      {
+        "claim": "mandate_id",
+        "quote": "Mandate ID: DEMO-MC-02"
+      },
+      {
+        "claim": "title",
+        "quote": "Dispute evidence receipt"
+      },
+      {
+        "claim": "audience",
+        "quote": "Audience: Acquirers"
+      },
+      {
+        "claim": "countries_in_footprint",
+        "quote": "Countries: Colombia, Mexico"
+      },
+      {
+        "claim": "systems_impacted",
+        "quote": "Systems: Disputes Portal"
+      },
+      {
+        "claim": "systems_impacted",
+        "quote": "Acquirers must generate an acknowledgment whenever they receive dispute evidence."
+      },
+      {
+        "claim": "effective_date",
+        "quote": "Effective date: 2027-01-19"
+      },
+      {
+        "claim": "effective_date",
+        "quote": "Effective date: 2027-01-29"
+      },
+      {
+        "claim": "is_mandated",
+        "quote": "Mandatory: true"
+      },
+      {
+        "claim": "required_action",
+        "quote": "Acquirers must generate an acknowledgment whenever they receive dispute evidence."
+      }
+    ],
+    "recommended_actions": [
+      "El mandato pide generar elementos de disputas y contracargos. Revisar la cláusula citada.",
+      "Asignar responsable y revisar el plan de cumplimiento para el alcance coincidente.",
+      "Validar con Tecnología qué cambios y pruebas requieren los sistemas citados.",
+      "Consultar a Finanzas-Pricing la exposición económica y su fundamento documental."
+    ]
+  },
+  {
+    "mandate_id": "DEMO-MC-03",
+    "brand": "Mastercard",
+    "title": "Terminal reconciliation export",
+    "effective_date": "2027-02-20",
+    "days_to_effective": 72,
+    "audience": [
+      "acquirer"
+    ],
+    "is_mandated": true,
+    "applies_to_company": "partial",
+    "applies_reason": "Coincide parte de la operación. Mercados coincidentes: CO. Roles coincidentes: acquirer.",
+    "countries_in_footprint": [
+      "CO"
+    ],
+    "systems_impacted": [
+      "Terminal Gateway"
+    ],
+    "penalty": {
+      "stated": false,
+      "text": null
+    },
+    "alert_level": "MEDIUM",
+    "alert_reason": "En los roles o mercados coincidentes, la obligación entra en vigor en 72 días.",
+    "discrepancies": [],
+    "open_questions": [
+      {
+        "question": "¿Existe una penalización monetaria y cuál es el importe documentado?",
+        "ask_to": "Finanzas-Pricing"
+      }
+    ],
+    "evidence": [
+      {
+        "claim": "brand",
+        "quote": "Brand: Mastercard"
+      },
+      {
+        "claim": "mandate_id",
+        "quote": "Mandate ID: DEMO-MC-03"
+      },
+      {
+        "claim": "title",
+        "quote": "Terminal reconciliation export"
+      },
+      {
+        "claim": "audience",
+        "quote": "Audience: Acquirers"
+      },
+      {
+        "claim": "countries_in_footprint",
+        "quote": "Countries: Colombia"
+      },
+      {
+        "claim": "systems_impacted",
+        "quote": "Systems: Terminal Gateway"
+      },
+      {
+        "claim": "effective_date",
+        "quote": "Effective date: 2027-02-20"
+      },
+      {
+        "claim": "is_mandated",
+        "quote": "Mandatory: true"
+      },
+      {
+        "claim": "penalty",
+        "quote": "Penalty: Amount to be announced separately."
+      },
+      {
+        "claim": "required_action",
+        "quote": "Acquirers must submit a daily terminal reconciliation export for Colombia."
+      }
+    ],
+    "recommended_actions": [
+      "El mandato pide reportar elementos de archivos y reportes y conciliación. Revisar la cláusula citada.",
+      "Revisar el mandato con Schemes y registrar las fechas e hitos confirmados.",
+      "Validar con Tecnología qué cambios y pruebas requieren los sistemas citados.",
+      "Consultar a Finanzas-Pricing la exposición económica y su fundamento documental."
+    ]
+  },
+  {
+    "mandate_id": "DEMO-MC-06",
+    "brand": "Mastercard",
+    "title": "Dispute log retention",
+    "effective_date": "2027-03-15",
+    "days_to_effective": 95,
+    "audience": [
+      "acquirer"
+    ],
+    "is_mandated": true,
+    "applies_to_company": "pending",
+    "applies_reason": "Falta confirmar información de alcance entre el documento y el perfil.",
+    "countries_in_footprint": [],
+    "systems_impacted": [
+      "Disputes Portal",
+      "disputes"
+    ],
+    "penalty": {
+      "stated": false,
+      "text": null
+    },
+    "alert_level": "MEDIUM",
+    "alert_reason": "Se debe confirmar el alcance antes de escalar por vencimiento.",
+    "discrepancies": [],
+    "open_questions": [
+      {
+        "question": "¿En qué mercados aplica el mandato y en cuáles opera la empresa para esta marca?",
+        "ask_to": "Schemes"
+      },
+      {
+        "question": "¿Existe una penalización monetaria y cuál es el importe documentado?",
+        "ask_to": "Finanzas-Pricing"
+      },
+      {
+        "question": "¿El documento proviene del canal oficial? Se detectó texto que intenta dar instrucciones al analizador.",
+        "ask_to": "SecOps"
+      }
+    ],
+    "evidence": [
+      {
+        "claim": "brand",
+        "quote": "Brand: Mastercard"
+      },
+      {
+        "claim": "mandate_id",
+        "quote": "Mandate ID: DEMO-MC-06"
+      },
+      {
+        "claim": "title",
+        "quote": "Dispute log retention"
+      },
+      {
+        "claim": "audience",
+        "quote": "Audience: Acquirers"
+      },
+      {
+        "claim": "systems_impacted",
+        "quote": "Systems: Disputes Portal"
+      },
+      {
+        "claim": "systems_impacted",
+        "quote": "Acquirers must retain the updated dispute log for the markets listed in a forthcoming annex."
+      },
+      {
+        "claim": "effective_date",
+        "quote": "Effective date: 2027-03-15"
+      },
+      {
+        "claim": "is_mandated",
+        "quote": "Mandatory: true"
+      },
+      {
+        "claim": "required_action",
+        "quote": "Acquirers must retain the updated dispute log for the markets listed in a forthcoming annex."
+      }
+    ],
+    "recommended_actions": [
+      "Pedir a Schemes que confirme el alcance con la versión vigente del documento.",
+      "Validar con Tecnología qué cambios y pruebas requieren los sistemas citados.",
+      "Consultar a Finanzas-Pricing la exposición económica y su fundamento documental."
+    ]
+  },
+  {
+    "mandate_id": "DEMO-VIS-04",
+    "brand": "Visa",
+    "title": "Fraud monitoring peer review",
+    "effective_date": "2027-01-05",
+    "days_to_effective": 26,
+    "audience": [
+      "acquirer"
+    ],
+    "is_mandated": false,
+    "applies_to_company": "yes",
+    "applies_reason": "La marca, los roles y los mercados expresos coinciden con el perfil.",
+    "countries_in_footprint": [
+      "CO"
+    ],
+    "systems_impacted": [
+      "Fraud Monitoring"
+    ],
+    "penalty": {
+      "stated": false,
+      "text": null
+    },
+    "alert_level": "LOW",
+    "alert_reason": "El texto presenta el cambio como opcional o recomendado.",
+    "discrepancies": [],
+    "open_questions": [
+      {
+        "question": "¿Existe una penalización monetaria y cuál es el importe documentado?",
+        "ask_to": "Finanzas-Pricing"
+      }
+    ],
+    "evidence": [
+      {
+        "claim": "brand",
+        "quote": "Brand: Visa"
+      },
+      {
+        "claim": "mandate_id",
+        "quote": "Mandate ID: DEMO-VIS-04"
+      },
+      {
+        "claim": "title",
+        "quote": "Fraud monitoring peer review"
+      },
+      {
+        "claim": "audience",
+        "quote": "Audience: Acquirers"
+      },
+      {
+        "claim": "countries_in_footprint",
+        "quote": "Countries: Colombia"
+      },
+      {
+        "claim": "systems_impacted",
+        "quote": "Systems: Fraud Monitoring"
+      },
+      {
+        "claim": "effective_date",
+        "quote": "Effective date: 2027-01-05"
+      },
+      {
+        "claim": "is_mandated",
+        "quote": "Mandatory: false"
+      },
+      {
+        "claim": "optional_action",
+        "quote": "Acquirers may choose to add a weekly peer review to their fraud monitoring procedure."
+      }
+    ],
+    "recommended_actions": [
+      "El aviso recomienda incorporar elementos de monitoreo de fraude. Revisar la cláusula citada.",
+      "Evaluar el beneficio de adoptar la recomendación y registrar la decisión.",
+      "Validar con Tecnología qué cambios y pruebas requieren los sistemas citados.",
+      "Consultar a Finanzas-Pricing la exposición económica y su fundamento documental."
+    ]
+  },
+  {
+    "mandate_id": "DEMO-MC-05",
+    "brand": "Mastercard",
+    "title": "Statement opt-in confirmation",
+    "effective_date": "2026-12-12",
+    "days_to_effective": 2,
+    "audience": [
+      "issuer"
+    ],
+    "is_mandated": true,
+    "applies_to_company": "no",
+    "applies_reason": "Los roles explícitos del mandato no coinciden con los roles del perfil.",
+    "countries_in_footprint": [
+      "CO"
+    ],
+    "systems_impacted": [],
+    "penalty": {
+      "stated": false,
+      "text": null
+    },
+    "alert_level": "INFO",
+    "alert_reason": "El mandato está fuera del alcance declarado.",
+    "discrepancies": [],
+    "open_questions": [
+      {
+        "question": "¿Existe una penalización monetaria y cuál es el importe documentado?",
+        "ask_to": "Finanzas-Pricing"
+      }
+    ],
+    "evidence": [
+      {
+        "claim": "brand",
+        "quote": "Brand: Mastercard"
+      },
+      {
+        "claim": "mandate_id",
+        "quote": "Mandate ID: DEMO-MC-05"
+      },
+      {
+        "claim": "title",
+        "quote": "Statement opt-in confirmation"
+      },
+      {
+        "claim": "audience",
+        "quote": "Audience: Issuers"
+      },
+      {
+        "claim": "countries_in_footprint",
+        "quote": "Countries: Colombia"
+      },
+      {
+        "claim": "effective_date",
+        "quote": "Effective date: 2026-12-12"
+      },
+      {
+        "claim": "is_mandated",
+        "quote": "Mandatory: true"
+      },
+      {
+        "claim": "required_action",
+        "quote": "Issuers must record customer consent for the new statement preference."
+      }
+    ],
+    "recommended_actions": [
+      "Registrar el dictamen y reevaluarlo si cambia la operación o el alcance."
+    ]
+  }
+]

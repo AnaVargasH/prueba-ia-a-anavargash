@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+data/
+output_local/
+output_publico/
+output_nuevo/
+debug.log
+entrega-pista-a.zip
+docs/GUIA_ESTUDIO.*
+~$*

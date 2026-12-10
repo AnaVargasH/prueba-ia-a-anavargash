@@ -1,0 +1,11 @@
+Title: Terminal event export
+Mandate ID: DEMO-NEW-05
+Brand: Visa
+Audience: Acquirers
+Countries: Colombia
+Systems: Terminal Gateway
+Mandatory: true
+Effective date: 9 February 2027
+
+Acquirers must produce a daily export of terminal events.
+This is a synthetic notice written to test day 61.

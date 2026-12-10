@@ -1,0 +1,7 @@
+Visa Bulletin DEMO-NEW-01
+
+Gateway event record retention. This is a synthetic notice written for a format test.
+
+This rule applies to acquirers in Colombia. Participating acquirers must retain the gateway event records.
+
+The requirement takes effect on December 24, 2026.

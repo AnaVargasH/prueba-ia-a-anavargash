@@ -1,0 +1,17 @@
+From: Synthetic Test <test@example.invalid>
+To: Demo Team <demo@example.invalid>
+Subject: Mastercard bulletin DEMO-NEW-02
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+This is a synthetic notice written to test email ingestion.
+
+Mandate ID: DEMO-NEW-02
+Brand: Mastercard
+Audience: Acquirers
+Countries: Colombia, Mexico
+Systems: Authorization Switch
+Mandatory: true
+Effective date: December 25, 2026
+
+Acquirers must validate the new authorization response field.
