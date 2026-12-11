@@ -13,7 +13,7 @@ const views = {
     evidencias: ["Evidencias", "Consulta las citas y su ubicación en el documento de origen."],
     consultas: ["Consultas inteligentes", "Pregunta sobre los resultados y sus fuentes documentales."],
     reportes: ["Reportes", "Exporta el lote completo o los resultados de la búsqueda activa."],
-    configuracion: ["Configuración", "Consulta el estado del motor de análisis y la conexión con Gemini."],
+    configuracion: ["Configuración", "Configura el perfil de empresa y consulta el estado del procesamiento."],
 };
 const claimLabels = {
     mandate_id: "Identificación", brand: "Marca", title: "Título", effective_date: "Fecha de vigencia",
@@ -43,7 +43,9 @@ const batchDateFormat = new Intl.DateTimeFormat("es-CO", {dateStyle: "short", ti
 const state = {
     report: null, batches: [], batchId: "", defaultBatchId: "", batchBusy: false,
     indexed: [], filtered: [], status: null, view: "inicio", loading: true, loadError: "",
+    profile: null, profileBusy: false,
 };
+let profileRequest = 0;
 
 function element(tag, text = "", className = "") {
     const result = document.createElement(tag);
@@ -130,7 +132,7 @@ function showView(nextView, {focus = false, updateHash = false} = {}) {
     byId("empty-state").hidden = Boolean(state.report) || name === "configuracion";
     if (state.loading) setEmpty("Cargando informe", "Consultando el análisis disponible.");
     else if (state.loadError) setEmpty("El informe guardado no se pudo cargar", state.loadError, true);
-    else setEmpty("Carga documentos para comenzar", "Selecciona un lote y un perfil de empresa para calcular alertas y revisar las citas.", true);
+    else setEmpty("Carga documentos para comenzar", "Selecciona los documentos del lote para analizarlos con el perfil de empresa activo.", true);
     if (focus) {
         window.scrollTo(0, 0);
         heading.focus({preventScroll: true});
@@ -167,12 +169,72 @@ function showGeminiStatus() {
 async function fetchJson(url, options) {
     const response = await fetch(url, options);
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error ?? "La solicitud no se pudo completar.");
+    if (!response.ok) throw new Error(payload.error ?? payload.message ?? "La solicitud no se pudo completar.");
     return payload;
 }
 
 function jsonPost(payload) {
     return {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)};
+}
+
+function updateUploadSubmit() {
+    byId("submit").disabled = state.batchBusy || state.profileBusy || state.profile?.valid !== true;
+}
+
+function renderProfile() {
+    const profile = state.profile;
+    const sourceLabels = {default: "Predeterminado", custom: "Personalizado"};
+    const active = profile?.valid === true;
+    const details = byId("profile-details");
+    details.replaceChildren();
+    field(details, "Empresa", profile?.company);
+    field(details, "Fecha de referencia", profile?.reference_date);
+    field(details, "Origen del perfil", sourceLabels[profile?.source]);
+    byId("profile-chip").textContent = active ? "Activo" : profile ? "Sin perfil válido" : "Consultando";
+    const message = byId("active-profile-message");
+    message.textContent = profile?.message ?? "";
+    message.hidden = !message.textContent;
+    byId("profile-save").disabled = state.profileBusy;
+    byId("profile-file").disabled = state.profileBusy;
+    byId("profile-reset").disabled = state.profileBusy || !profile || profile.source === "default";
+    const uploadSummary = byId("upload-profile-summary");
+    uploadSummary.textContent = active
+        ? ["Perfil activo", profile.company, profile.reference_date].filter(Boolean).join(" · ")
+        : "Consultando el perfil de empresa…";
+    uploadSummary.hidden = Boolean(profile && !active);
+    byId("upload-profile-problem").textContent = profile?.message || "Configura un perfil de empresa válido para analizar documentos.";
+    byId("upload-profile-warning").hidden = !profile || active;
+    updateUploadSubmit();
+}
+
+async function refreshProfile() {
+    if (state.profileBusy) return;
+    const request = ++profileRequest;
+    try {
+        const profile = await fetchJson("/api/profile");
+        if (request === profileRequest) state.profile = profile;
+    } catch (error) {
+        if (request === profileRequest) state.profile = {valid: false, message: error.message};
+    }
+    if (request === profileRequest) renderProfile();
+}
+
+async function changeProfile(options, loading) {
+    if (state.profileBusy) return;
+    ++profileRequest;
+    state.profileBusy = true;
+    renderProfile();
+    statusMessage("profile-status", loading, "working");
+    try {
+        state.profile = await fetchJson("/api/profile", options);
+        byId("profile-form").reset();
+        statusMessage("profile-status", state.profile.message || "Perfil actualizado.", state.profile.valid ? "success" : "error");
+    } catch (error) {
+        statusMessage("profile-status", error.message, "error");
+    } finally {
+        state.profileBusy = false;
+        renderProfile();
+    }
 }
 
 function selectFilterOptions() {
@@ -486,6 +548,7 @@ function renderBatchSelector() {
     byId("batch-picker").hidden = !batches.length;
     byId("open-upload").disabled = state.batchBusy;
     byId("empty-upload").disabled = state.batchBusy;
+    updateUploadSubmit();
 }
 
 async function refreshBatches() {
@@ -559,6 +622,7 @@ function setReport(report, batchId = "") {
 
 function openUpload() {
     byId("upload-dialog").showModal();
+    refreshProfile();
 }
 
 function refreshConsent(mode, consent, check) {
@@ -590,12 +654,11 @@ byId("documents").addEventListener("change", (event) => {
 
 byId("upload-form").addEventListener("submit", async (event) => {
     event.preventDefault();
-    const button = byId("submit");
+    if (state.profile?.valid !== true || state.profileBusy || state.batchBusy) return;
     const data = new FormData(event.target);
     data.set("allow_external", String(uploadCheck.checked && uploadMode.value !== "local"));
     state.batchBusy = true;
     renderBatchSelector();
-    button.disabled = true;
     statusMessage("form-status", "Leyendo documentos y calculando alertas…", "working");
     try {
         const report = await fetchJson("/api/analyze", {method: "POST", body: data});
@@ -611,7 +674,6 @@ byId("upload-form").addEventListener("submit", async (event) => {
     } finally {
         state.batchBusy = false;
         renderBatchSelector();
-        button.disabled = false;
     }
 });
 
@@ -731,6 +793,19 @@ for (const button of document.querySelectorAll("[data-close]")) {
 }
 byId("open-upload").addEventListener("click", openUpload);
 byId("empty-upload").addEventListener("click", openUpload);
+byId("upload-profile-settings").addEventListener("click", (event) => {
+    event.preventDefault();
+    byId("upload-dialog").close();
+    showView("configuracion", {focus: true, updateHash: true});
+});
+byId("profile-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const body = new FormData(event.target);
+    changeProfile({method: "POST", body}, "Guardando perfil…");
+});
+byId("profile-reset").addEventListener("click", () => {
+    changeProfile(jsonPost({reset: true}), "Restaurando perfil…");
+});
 byId("search-form").addEventListener("submit", (event) => event.preventDefault());
 search.addEventListener("input", () => {
     if (state.view !== "explorar") showView("explorar", {updateHash: true});
@@ -752,20 +827,21 @@ window.addEventListener("hashchange", () => {
 });
 
 showView(location.hash.slice(1));
+renderProfile();
 refreshBatches().catch(() => statusMessage("batch-status", "No se pudo cargar la lista de lotes guardados.", "error"));
-fetchJson("/api/report").then(({report, defaultProfile, status}) => {
+fetchJson("/api/report").then(({report, profile, status}) => {
     state.status = status;
-    const profile = byId("profile");
-    profile.required = !defaultProfile;
-    byId("profile-help").textContent = defaultProfile
-        ? "Opcional si usas el perfil configurado en el servidor."
-        : "Necesario para calcular la aplicabilidad y la fecha de referencia.";
+    if (profile && profileRequest === 0) {
+        state.profile = profile;
+        renderProfile();
+    }
     if (report && !state.report) setReport(report, state.defaultBatchId);
     if (!status) return fetchJson("/api/status").then((available) => { state.status = available; }).catch(() => {});
 }).catch((error) => {
     state.loadError = error.message;
 }).finally(() => {
     state.loading = false;
+    if (!state.profile && profileRequest === 0) refreshProfile();
     renderBatchSelector();
     showGeminiStatus();
     showView(state.view);

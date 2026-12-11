@@ -172,6 +172,23 @@
                 </div>
 
                 <div class="view" data-panel="configuracion" hidden>
+                    <section class="card config-card" aria-labelledby="profile-title">
+                        <div class="card-head"><h2 id="profile-title">Perfil de empresa</h2><span id="profile-chip" class="badge">Consultando</span></div>
+                        <dl class="details-grid" id="profile-details"></dl>
+                        <p id="active-profile-message" class="muted" role="status" hidden></p>
+                        <form id="profile-form">
+                            <div class="field">
+                                <label for="profile-file">Archivo de perfil</label>
+                                <input type="file" id="profile-file" name="profile" accept=".json,application/json" aria-describedby="profile-help" required>
+                                <p class="field-help" id="profile-help">Usa un JSON con la fecha de referencia y el alcance de la empresa. El perfil guardado se usa en los análisis nuevos.</p>
+                            </div>
+                            <div class="view-actions">
+                                <button class="button primary" id="profile-save" type="submit">Guardar perfil</button>
+                                <button class="button secondary" id="profile-reset" type="button" disabled>Restaurar predeterminado</button>
+                            </div>
+                        </form>
+                        <p class="form-status" id="profile-status" role="status" hidden></p>
+                    </section>
                     <section class="card config-card" aria-labelledby="config-title">
                         <div class="card-head"><h2 id="config-title">Procesamiento</h2><span id="config-chip" class="badge">Consultando</span></div>
                         <dl class="details-grid" id="config-details"></dl>
@@ -198,11 +215,10 @@
                 <p class="field-help" id="document-help">PDF, DOCX, TXT, Markdown, EML o JSON. Hasta 50 archivos.</p>
                 <ul class="file-list" id="selected-documents" hidden></ul>
             </div>
-            <div class="field">
-                <label for="profile">Perfil de empresa</label>
-                <input type="file" id="profile" name="profile" accept=".json,application/json" aria-describedby="profile-help">
-                <p class="field-help" id="profile-help">Archivo JSON con el alcance de operación.</p>
-            </div>
+            <p class="field-help" id="upload-profile-summary" hidden></p>
+            <p class="form-status error" id="upload-profile-warning" role="status" hidden>
+                <span id="upload-profile-problem"></span> <a id="upload-profile-settings" href="#configuracion">Ir a Configuración</a>
+            </p>
             <div class="two-fields">
                 <label>Origen del lote<select name="dataset" id="dataset"><option value="unspecified">Sin clasificar</option><option value="synthetic">Sintético</option><option value="public">Fuente pública</option><option value="official">Paquete del evaluador</option></select></label>
                 <label>Modo de análisis<select name="mode" id="analysis-mode"><option value="local">Local</option><option value="auto">Automático</option><option value="gemini">Gemini</option></select></label>
@@ -210,7 +226,7 @@
             <p class="field-help" id="analysis-mode-help">El procesamiento local conserva los documentos en este equipo.</p>
             <label id="upload-consent" class="consent" hidden><input type="checkbox" id="allow-external"> Autorizo enviar fragmentos necesarios de este lote a Gemini. Verifiqué que puedo compartirlos.</label>
             <p class="form-status" id="form-status" role="status" hidden></p>
-            <div class="dialog-actions"><button type="button" class="button secondary" data-close="upload-dialog">Cerrar</button><button class="button primary" type="submit" id="submit">Analizar documentos</button></div>
+            <div class="dialog-actions"><button type="button" class="button secondary" data-close="upload-dialog">Cerrar</button><button class="button primary" type="submit" id="submit" disabled>Analizar documentos</button></div>
         </form>
     </dialog>
 

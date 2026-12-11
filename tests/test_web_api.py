@@ -87,9 +87,9 @@ class WebApiTests(unittest.TestCase):
 
 
 @contextmanager
-def serve_batches(history: Path):
+def serve_batches(history: Path, profile: Path = DEMO_PROFILE):
     with ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler) as server:
-        server.config = SimpleNamespace(profile=DEMO_PROFILE)
+        server.config = SimpleNamespace(profile=profile, history=history)
         server.reports = initial_reports(history)
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -106,6 +106,46 @@ def fetch(url, path, *, data=None, media="application/json"):
 
 
 class BatchApiTests(unittest.TestCase):
+    def test_configured_profile_is_used_and_persists(self):
+        boundary = "lumina-profile-test"
+        media = f"multipart/form-data; boundary={boundary}"
+
+        def upload(url, endpoint, field, name, data):
+            header = (f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{name}"\r\n'
+                      'Content-Type: application/octet-stream\r\n\r\n').encode()
+            return fetch(url, endpoint, data=header + data + f"\r\n--{boundary}--\r\n".encode(), media=media)
+
+        source = DEMO_INPUT.parent / "mandatos_nuevos" / "01_aviso_narrativo.txt"
+        profile = json.loads(DEMO_PROFILE.read_text(encoding="utf-8"))
+        profile["reference_date"] = "2026-12-19"
+        with TemporaryDirectory() as folder:
+            history = Path(folder)
+            with serve_batches(history) as url:
+                initial = fetch(url, "/api/profile")
+                self.assertEqual(initial["source"], "default")
+                self.assertTrue(initial["valid"])
+                baseline = upload(url, "/api/analyze", "documents", source.name, source.read_bytes())
+                self.assertEqual(baseline["records"][0]["days_to_effective"], 14)
+                updated = upload(url, "/api/profile", "profile", "empresa.json", json.dumps(profile).encode())
+                self.assertEqual(updated["source"], "custom")
+                with self.assertRaises(HTTPError) as invalid:
+                    upload(url, "/api/profile", "profile", "invalido.json", b"{}")
+                self.assertEqual(invalid.exception.code, 422)
+                invalid.exception.close()
+            with serve_batches(history) as url:
+                restored = fetch(url, "/api/report")["profile"]
+                self.assertEqual(restored["reference_date"], "2026-12-19")
+                result = upload(url, "/api/analyze", "documents", source.name, source.read_bytes())
+                self.assertEqual(result["records"][0]["days_to_effective"], 5)
+                reset = fetch(url, "/api/profile", data=b'{"reset":true}')
+                self.assertEqual(reset["source"], "default")
+            with serve_batches(history, history / "missing.json") as url:
+                self.assertFalse(fetch(url, "/api/profile")["valid"])
+                with self.assertRaises(HTTPError) as missing:
+                    upload(url, "/api/analyze", "documents", source.name, source.read_bytes())
+                self.assertIn("Configuración", json.load(missing.exception)["error"])
+                missing.exception.close()
+
     def test_startup_has_demo_and_public_results_without_a_gemini_call(self):
         with TemporaryDirectory() as folder, patch("web.GeminiSettings.load", return_value=GeminiSettings(key="simulated")), \
                 patch("web.GeminiSession") as gemini, serve_batches(Path(folder)) as url:
