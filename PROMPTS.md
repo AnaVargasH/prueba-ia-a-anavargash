@@ -10,7 +10,7 @@ Usé **ChatGPT y Codex**, como asistente de programación, para leer y sintetiza
 | Código | Implementa y verifica el comando `run.py` con rutas configurables para los mandatos, el perfil y la salida. La herramienta tiene que procesar documentos nuevos. |
 | Evidencia | Conserva citas literales breves para los hechos. Reporta fechas contradictorias, información faltante y preguntas con responsable. |
 | Verificación | Prueba la herramienta con un lote nuevo y comprueba los cambios de alerta en los días 14, 15, 60 y 61. Identifica los ejemplos como sintéticos. |
-| Documentación | Explica cómo reproducir la corrida, reúne capturas de los pasos y prepara una guía de estudio detallada. |
+| Documentación | Explica cómo reproducir la corrida y reúne capturas de los pasos. |
 
 ## Mi aporte
 
