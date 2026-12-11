@@ -110,7 +110,10 @@ class GeminiTests(unittest.TestCase):
         document = json.loads(arguments["contents"])
         self.assertEqual([part["page"] for part in document["fragments"]], [1, 2])
         self.assertEqual(arguments["config"].response_mime_type, "application/json")
-        self.assertIsNotNone(arguments["config"].response_schema)
+        config = arguments["config"]
+        self.assertIsNone(config.response_schema)
+        self.assertEqual(config.response_json_schema["required"], ["facts", "summary", "summary_quote"])
+        self.assertNotIn("maxLength", config.response_json_schema["properties"]["summary"])
         self.assertFalse(list(self.settings.cache_dir.glob("*.json")))
 
     def test_invalid_schema_fails_in_gemini_mode_and_falls_back_in_auto(self):

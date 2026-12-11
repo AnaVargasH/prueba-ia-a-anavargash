@@ -32,6 +32,7 @@ from run import run_analysis
 
 ROOT = Path(__file__).resolve().parent
 DEMO_INPUT = ROOT / "examples" / "mandatos"
+NEW_INPUT = ROOT / "examples" / "mandatos_nuevos"
 DEMO_PROFILE = ROOT / "examples" / "perfil_demostracion.json"
 PUBLIC_RESULTS = ROOT / "fuentes_publicas" / "resultados"
 HISTORY_ID = re.compile(r"run-[a-f0-9]{32}")
@@ -149,7 +150,7 @@ def report_payload(records: list[dict], summary: str, source: str, files: list[s
     sidecar = sidecar or {}
     metadata = {"mode": "unknown", "reference_date": None, "dataset": "unspecified", "warnings": [], **sidecar.get("metadata", {})}
     details = sidecar.get("details")
-    if (not isinstance(details, list) or len(details) != len(records)
+    if (not isinstance(details, list) or len(details) != len(records) or not all(isinstance(detail, dict) for detail in details)
             or metadata.get("records_sha256") != records_digest(records)):
         details = [{"summary": "", "evidence": record["evidence"], "cloud_allowed": False} for record in records]
         if sidecar:
@@ -188,27 +189,30 @@ def _usable_report(directory: Path, label: str) -> dict | None:
 def initial_reports(history: Path, terminal_path: Path | None = None) -> ReportStore:
     profile = load_profile(DEMO_PROFILE)
 
-    def is_demo(report: dict | None) -> bool:
-        if not report or not report["records"]:
-            return False
-        meta = report["metadata"]
-        return (meta["dataset"] == "synthetic" and meta["mode"] == "local" and meta.get("source") == DEMO_INPUT.name
-                and meta.get("company") == profile.company and meta.get("reference_date") == profile.reference_date.isoformat())
+    def example_batch(input_path: Path, stored: dict | None, cache: Path, label: str) -> dict:
+        filenames = {path.name for path in input_path.iterdir() if path.is_file() and is_mandate_filename(path.name)}
+        for report in (stored, _usable_report(cache, label)):
+            if not report or len(report["records"]) != len(filenames):
+                continue
+            meta = report["metadata"]
+            if (meta["dataset"] == "synthetic" and meta["mode"] == "local" and meta.get("source") == input_path.name
+                    and meta.get("company") == profile.company and meta.get("reference_date") == profile.reference_date.isoformat()
+                    and {detail.get("file") for detail in report["details"]} == filenames):
+                return report
+        run_analysis(input_path, DEMO_PROFILE, cache, mode="local", dataset="synthetic")
+        return read_report(cache, label)
 
     committed = _usable_report(ROOT / "output", "Demostración")
-    if is_demo(committed):
-        demo = committed
-    else:
-        cache = history / "demostracion"
-        demo = _usable_report(cache, "Demostración")
-        if not is_demo(demo):
-            run_analysis(DEMO_INPUT, DEMO_PROFILE, cache, mode="local", dataset="synthetic")
-            demo = read_report(cache, "Demostración")
-
-    builtins = {"demo": demo}
+    demo = example_batch(DEMO_INPUT, committed, history / "demostracion", "Demostración")
+    new_label = "Mandatos nuevos de prueba"
+    new = example_batch(NEW_INPUT, _usable_report(ROOT / "output_nuevo", new_label), history / "mandatos_nuevos", new_label)
+    builtins = {"demo": demo, "synthetic-new": new}
     public = _usable_report(PUBLIC_RESULTS, "Documentos públicos")
     if public and public["metadata"]["dataset"] == "public":
         builtins["public"] = public
+    manual = _usable_report(ROOT / "output_publico" / "manual_validado", "Visa · Manual público")
+    if manual and manual["metadata"]["dataset"] == "public":
+        builtins["public-manual"] = manual
     default_id = "demo"
     terminal = _usable_report(terminal_path, "Salida de la terminal") if terminal_path else committed
     if terminal and terminal["metadata"].get("records_sha256") != demo["metadata"].get("records_sha256"):

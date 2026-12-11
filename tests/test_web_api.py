@@ -112,6 +112,7 @@ class BatchApiTests(unittest.TestCase):
             default = fetch(url, "/api/report")["report"]
             catalog = fetch(url, "/api/batches")
             public = fetch(url, "/api/report?batch=public")["report"]
+            new = fetch(url, "/api/report?batch=synthetic-new")["report"]
             gemini.assert_not_called()
         self.assertEqual(catalog["default_batch_id"], "demo")
         self.assertEqual(default["batch_id"], "demo")
@@ -121,6 +122,9 @@ class BatchApiTests(unittest.TestCase):
         self.assertTrue(default["details"][0]["evidence"])
         self.assertEqual(public["metadata"]["dataset"], "public")
         self.assertGreater(len(public["records"]), 0)
+        self.assertEqual(new["metadata"]["dataset"], "synthetic")
+        self.assertEqual(len(new["records"]), 5)
+        self.assertTrue({"demo", "synthetic-new", "public"} <= {item["id"] for item in catalog["batches"]})
 
     def test_demo_is_restored_without_replacing_terminal_results(self):
         with TemporaryDirectory() as folder:
@@ -153,7 +157,7 @@ class BatchApiTests(unittest.TestCase):
                 second = upload(url, files[1])
                 self.assertNotEqual(first["batch_id"], second["batch_id"])
             self.assertEqual(len(list(history.glob("run-*.json"))), 2)
-            self.assertFalse(list(history.rglob("*.md")))
+            self.assertTrue(all(path.name == "resumen.md" for path in history.rglob("*.md")))
             with serve_batches(history) as url:
                 default = fetch(url, "/api/report")["report"]
                 self.assertEqual(default["batch_id"], "demo")

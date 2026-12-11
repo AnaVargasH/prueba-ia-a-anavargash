@@ -97,6 +97,22 @@ class ChatAnswer(Structured):
     citations: list[int] = Field(max_length=8)
 
 
+def _transport_schema(model: type[Structured]) -> dict:
+    """Envía el subconjunto de JSON Schema de Gemini y valida el resto en Python."""
+    def reduce(node: dict) -> dict:
+        result = {key: node[key] for key in ("type", "enum", "required", "$ref") if key in node}
+        for key in ("properties", "$defs"):
+            if key in node:
+                result[key] = {name: reduce(value) for name, value in node[key].items()}
+        if "items" in node:
+            result["items"] = reduce(node["items"])
+        if "anyOf" in node:
+            result["anyOf"] = [reduce(option) for option in node["anyOf"]]
+        return result
+
+    return reduce(model.model_json_schema())
+
+
 @dataclass(frozen=True)
 class ExtractionResult:
     facts: tuple[Fact, ...] = ()
@@ -159,6 +175,8 @@ def _ranked_chunks(chunks: list[Chunk], limit: int) -> list[Chunk]:
 def _failure(exc: Exception) -> GeminiError:
     if isinstance(exc, errors.APIError):
         code = exc.code
+        if code == 400:
+            return GeminiError("request", "Gemini rechazó la configuración de generación o el esquema solicitado.")
         if code in {401, 403}:
             return GeminiError("auth", "Gemini rechazó la credencial o los permisos del modelo.")
         if code == 429:
@@ -218,7 +236,7 @@ class GeminiSession:
             return self.sdk.models.generate_content(
                 model=self.settings.model, contents=content,
                 config=types.GenerateContentConfig(system_instruction=prompt, response_mime_type="application/json",
-                                                   response_schema=schema, max_output_tokens=output_limit),
+                                                   response_json_schema=_transport_schema(schema), max_output_tokens=output_limit),
             )
 
         response = self._request(send)
@@ -229,7 +247,8 @@ class GeminiSession:
 
     def _cached_extract(self, chunk: Chunk, fingerprint: str) -> tuple[Extraction, bool]:
         payload = {"fragments": chunk.payload()}
-        signature = json.dumps([fingerprint, self.settings.model, EXTRACT_PROMPT, Extraction.model_json_schema(), payload],
+        signature = json.dumps([fingerprint, self.settings.model, EXTRACT_PROMPT, Extraction.model_json_schema(),
+                                _transport_schema(Extraction), payload],
                                ensure_ascii=False, sort_keys=True).encode("utf-8")
         target = self.settings.cache_dir / (sha256(signature).hexdigest() + ".json")
         cached = None
