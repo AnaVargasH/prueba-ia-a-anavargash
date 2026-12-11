@@ -103,6 +103,9 @@ h3 { font-size: 14px; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 20px; }
 .page-head p { margin-top: 7px; color: var(--subtle); font-size: 14px; }
 .page-head h1:focus { outline: 0; }
+.page-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; max-width: 100%; }
+.batch-picker { display: grid; min-width: 0; gap: 4px; color: var(--subtle); font-size: 12px; font-weight: 680; }
+.batch-picker select { width: min(265px, 100%); min-height: 39px; text-overflow: ellipsis; }
 .lot-context {
     display: grid;
     grid-template-columns: 1.55fr 1fr 1fr 1.15fr;

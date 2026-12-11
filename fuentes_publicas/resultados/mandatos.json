@@ -1,0 +1,41 @@
+[
+  {
+    "mandate_id": "visa-mds-resumen-cambios",
+    "brand": "Visa",
+    "title": "Merchant Data Standards Manual Summary of Changes",
+    "effective_date": null,
+    "days_to_effective": null,
+    "audience": [],
+    "is_mandated": false,
+    "applies_to_company": "pending",
+    "applies_reason": "La fuente es un documento de referencia. El alcance se debe contrastar por cambio o cláusula.",
+    "countries_in_footprint": [],
+    "systems_impacted": [],
+    "penalty": {
+      "stated": false,
+      "text": null
+    },
+    "alert_level": "MEDIUM",
+    "alert_reason": "Hace falta identificar un cambio individual para calcular la vigencia y priorizarlo.",
+    "discrepancies": [],
+    "open_questions": [
+      {
+        "question": "¿Qué sección, regla o boletín individual se requiere evaluar?",
+        "ask_to": "Schemes"
+      }
+    ],
+    "evidence": [
+      {
+        "claim": "brand",
+        "quote": "Visa Merchant Data Standards Manual –"
+      },
+      {
+        "claim": "title",
+        "quote": "Merchant Data Standards Manual Summary of Changes"
+      }
+    ],
+    "recommended_actions": [
+      "Seleccionar la sección que describe el cambio y revisar su vigencia y alcance."
+    ]
+  }
+]

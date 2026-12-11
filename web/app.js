@@ -38,7 +38,12 @@ const columns = {
 const visibleColumns = new Set(["brand", "level", "scope", "date"]);
 const filterForm = byId("filters");
 const search = byId("search");
-const state = {report: null, indexed: [], filtered: [], status: null, view: "inicio", loading: true, loadError: ""};
+const batchSelector = byId("batch-selector");
+const batchDateFormat = new Intl.DateTimeFormat("es-CO", {dateStyle: "short", timeStyle: "medium", hour12: false});
+const state = {
+    report: null, batches: [], batchId: "", defaultBatchId: "", batchBusy: false,
+    indexed: [], filtered: [], status: null, view: "inicio", loading: true, loadError: "",
+};
 
 function element(tag, text = "", className = "") {
     const result = document.createElement(tag);
@@ -464,8 +469,57 @@ function openDetail(index) {
     byId("detail-dialog").showModal();
 }
 
-function setReport(report) {
+function renderBatchSelector() {
+    const batches = state.batches.slice();
+    if (state.batchId && state.report && !batches.some((batch) => batch.id === state.batchId)) {
+        batches.push({id: state.batchId, label: state.report.source, record_count: state.report.records.length});
+    }
+    const options = batches.map(({id, label, record_count: count, created_at: createdAt}) => {
+        const date = createdAt ? new Date(createdAt) : null;
+        const timestamp = date && !Number.isNaN(date.valueOf()) ? `${batchDateFormat.format(date)} · ` : "";
+        return [id, `${timestamp}${label} · ${count} ${count === 1 ? "mandato" : "mandatos"}`];
+    });
+    labelSelect(batchSelector, options);
+    batchSelector.value = state.batchId;
+    batchSelector.title = batchSelector.selectedOptions[0]?.textContent ?? "";
+    batchSelector.disabled = state.loading || state.batchBusy;
+    byId("batch-picker").hidden = !batches.length;
+    byId("open-upload").disabled = state.batchBusy;
+    byId("empty-upload").disabled = state.batchBusy;
+}
+
+async function refreshBatches() {
+    const {batches, default_batch_id: defaultBatchId} = await fetchJson("/api/batches");
+    state.batches = batches;
+    state.defaultBatchId = defaultBatchId ?? "";
+    renderBatchSelector();
+}
+
+async function switchBatch(batchId) {
+    if (!batchId || batchId === state.batchId || state.batchBusy) return;
+    state.batchBusy = true;
+    renderBatchSelector();
+    statusMessage("batch-status", "Cargando lote…", "working");
+    try {
+        const {report, status} = await fetchJson(`/api/report?${new URLSearchParams({batch: batchId})}`);
+        if (!report) throw new Error("El lote seleccionado no tiene un informe disponible.");
+        state.status = status ?? state.status;
+        state.loadError = "";
+        statusMessage("run-status", "");
+        setReport(report, batchId);
+        statusMessage("batch-status", "");
+    } catch (error) {
+        statusMessage("batch-status", error.message, "error");
+    } finally {
+        state.batchBusy = false;
+        renderBatchSelector();
+    }
+}
+
+function setReport(report, batchId = "") {
     state.report = report;
+    state.batchId = report.batch_id ?? batchId;
+    renderBatchSelector();
     state.indexed = indexReport(report);
     search.disabled = false;
     const metadata = report.metadata ?? {};
@@ -539,6 +593,8 @@ byId("upload-form").addEventListener("submit", async (event) => {
     const button = byId("submit");
     const data = new FormData(event.target);
     data.set("allow_external", String(uploadCheck.checked && uploadMode.value !== "local"));
+    state.batchBusy = true;
+    renderBatchSelector();
     button.disabled = true;
     statusMessage("form-status", "Leyendo documentos y calculando alertas…", "working");
     try {
@@ -548,9 +604,13 @@ byId("upload-form").addEventListener("submit", async (event) => {
         byId("upload-dialog").close();
         showView("inicio", {focus: true, updateHash: true});
         statusMessage("run-status", `Análisis completado. ${report.records.length} mandatos disponibles.`, "success");
+        statusMessage("batch-status", "");
+        await refreshBatches().catch(() => statusMessage("batch-status", "No se pudo actualizar la lista de lotes guardados.", "error"));
     } catch (error) {
         statusMessage("form-status", error.message, "error");
     } finally {
+        state.batchBusy = false;
+        renderBatchSelector();
         button.disabled = false;
     }
 });
@@ -685,12 +745,14 @@ filterForm.addEventListener("input", updateExplorer);
 byId("clear-filters").addEventListener("click", clearFilters);
 byId("owner-filter").addEventListener("change", renderAreas);
 byId("export-scope").addEventListener("change", updateExportCount);
+batchSelector.addEventListener("change", () => switchBatch(batchSelector.value));
 window.addEventListener("hashchange", () => {
     const name = location.hash.slice(1);
     if (Object.hasOwn(views, name)) showView(name, {focus: true});
 });
 
 showView(location.hash.slice(1));
+refreshBatches().catch(() => statusMessage("batch-status", "No se pudo cargar la lista de lotes guardados.", "error"));
 fetchJson("/api/report").then(({report, defaultProfile, status}) => {
     state.status = status;
     const profile = byId("profile");
@@ -698,12 +760,13 @@ fetchJson("/api/report").then(({report, defaultProfile, status}) => {
     byId("profile-help").textContent = defaultProfile
         ? "Opcional si usas el perfil configurado en el servidor."
         : "Necesario para calcular la aplicabilidad y la fecha de referencia.";
-    if (report && !state.report) setReport(report);
+    if (report && !state.report) setReport(report, state.defaultBatchId);
     if (!status) return fetchJson("/api/status").then((available) => { state.status = available; }).catch(() => {});
 }).catch((error) => {
     state.loadError = error.message;
 }).finally(() => {
     state.loading = false;
+    renderBatchSelector();
     showGeminiStatus();
     showView(state.view);
 });

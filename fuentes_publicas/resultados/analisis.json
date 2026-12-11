@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "company": "Lumina Pay (perfil de demostración)",
+    "reference_date": "2026-12-10",
+    "mode": "local",
+    "requested_mode": "local",
+    "dataset": "public",
+    "source": "visa-mds-resumen-cambios.pdf",
+    "source_count": 1,
+    "warnings": [],
+    "model": null,
+    "calls": 0,
+    "cache_hits": 0,
+    "records_sha256": "ea704b17fe57582d4825e7d0233ceaf3f23991ef5c5eb011ee0e58fcf406dce8"
+  },
+  "details": [
+    {
+      "mandate_id": "visa-mds-resumen-cambios",
+      "file": "visa-mds-resumen-cambios.pdf",
+      "sources": [
+        "visa-mds-resumen-cambios.pdf"
+      ],
+      "pages": 1,
+      "unreadable_pages": [],
+      "summary": "Seleccionar la sección que describe el cambio y revisar su vigencia y alcance.",
+      "mode": "local",
+      "evidence": [
+        {
+          "claim": "brand",
+          "quote": "Visa Merchant Data Standards Manual –",
+          "file": "visa-mds-resumen-cambios.pdf",
+          "page": 1,
+          "section": null,
+          "review": false
+        },
+        {
+          "claim": "title",
+          "quote": "Merchant Data Standards Manual Summary of Changes",
+          "file": "visa-mds-resumen-cambios.pdf",
+          "page": 1,
+          "section": null,
+          "review": false
+        }
+      ],
+      "warnings": [],
+      "cloud_allowed": true
+    }
+  ],
+  "actions": [
+    {
+      "record_index": 0,
+      "mandate_id": "visa-mds-resumen-cambios",
+      "mandate_title": "Merchant Data Standards Manual Summary of Changes",
+      "action": "Seleccionar la sección que describe el cambio y revisar su vigencia y alcance.",
+      "owner": "Schemes",
+      "support": [],
+      "priority": "MEDIUM",
+      "date": null,
+      "reason": "La acción requiere la interpretación y coordinación del cambio con la marca. Hace falta identificar un cambio individual para calcular la vigencia y priorizarlo.",
+      "evidence": [],
+      "pending": [
+        {
+          "question": "¿Qué sección, regla o boletín individual se requiere evaluar?",
+          "ask_to": "Schemes"
+        }
+      ]
+    }
+  ]
+}

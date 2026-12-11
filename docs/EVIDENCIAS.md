@@ -1,6 +1,6 @@
 # Capturas de la Pista A
 
-Las capturas 01 a 03 conservan transcripciones de la demostración de terminal previa al rediseño. Las rutas locales se abreviaron. Las capturas 04 a 09 corresponden al panel actualizado en Chrome, con el motor local y el lote sintético de cinco documentos nuevos.
+Las capturas 01 a 03 conservan transcripciones de la demostración de terminal previa al rediseño. Las rutas locales se abreviaron. Las capturas 04 a 09 corresponden al panel en Chrome, con el motor local y el lote sintético de cinco documentos nuevos. La captura 10 muestra el selector con el lote público de Visa activo.
 
 | Paso | Qué se verificó | Captura |
 | --- | --- | --- |
@@ -13,6 +13,7 @@ Las capturas 01 a 03 conservan transcripciones de la demostración de terminal p
 | 07 | Búsqueda «prioridad alta» combinada con Visa y selección de columnas. | [Filtrar mandatos](capturas/07-panel-busqueda.png) |
 | 08 | Consulta local con citas del lote. | [Consultar documentos](capturas/08-panel-consultas.png) |
 | 09 | Panel en un ancho móvil de 390 píxeles. | [Revisar en móvil](capturas/09-panel-movil.png) |
+| 10 | Cambio del lote sintético de demostración a los resultados del documento público de Visa. | [Seleccionar un lote](capturas/10-panel-selector-lotes.png) |
 
 La [mini-evaluación](EVALUACION_DEMO.md) contiene los resultados esperados de cada ejemplo. El [informe de fuentes públicas](FUENTES_PUBLICAS.md) identifica la edición y los enlaces de descarga de los PDF.
 
@@ -37,3 +38,5 @@ La [mini-evaluación](EVALUACION_DEMO.md) contiene los resultados esperados de c
 ![Consulta local con evidencia](capturas/08-panel-consultas.png)
 
 ![Vista móvil del panel](capturas/09-panel-movil.png)
+
+![Selector con el lote de fuentes públicas activo](capturas/10-panel-selector-lotes.png)

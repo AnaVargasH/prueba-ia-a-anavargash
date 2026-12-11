@@ -22,4 +22,6 @@ Elegí la Pista A, aporté la consigna y definí qué debía incluir la entrega.
 - «No alteres el esquema obligatorio» al añadir trazabilidad, responsables, chat y exportaciones. Las reglas de aplicabilidad, fechas y alertas quedan en Python.
 - «Utiliza pruebas simuladas» para errores, cuotas y red. Verifica por separado el panel en Chrome y los reportes exportados con documentos nuevos.
 
-Gemini quedó integrado mediante su SDK y se comprobó con respuestas simuladas. Tengo pendiente configurar mi propia clave y ejecutar la comprobación real. El uso de NotebookLM para investigar documentos públicos también queda pendiente de confirmar. El producto funciona en local desde el comando original de la prueba.
+Gemini quedó integrado mediante su SDK y se comprobó con respuestas simuladas. Instalé las dependencias y ejecuté personalmente las 33 pruebas de la versión anterior, con 33 aprobadas. También configuré mi clave de Gemini en el archivo `.env` de mi entorno local.
+
+Para la revisión final pedí que el panel abriera con una demostración, que la selección y el historial conservaran cada lote y que el programa iniciara con un archivo por lotes de Windows. Con asistencia de IA se verificaron las ocho fuentes del enunciado, se preparó un extracto público de Visa y se comprobó el arranque y la persistencia. La revisión obtuvo 36 pruebas aprobadas. En el entorno de revisión se compararon local y automático sin clave. La corrida real con Gemini queda por comprobar en mi entorno configurado. El uso de NotebookLM queda pendiente de confirmar.

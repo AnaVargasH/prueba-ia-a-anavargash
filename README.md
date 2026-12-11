@@ -16,6 +16,8 @@ python -m venv .venv
 
 Si el alias `python` abre Microsoft Store, usa el ejecutable de tu instalación de Python para crear el entorno. En macOS o Linux el ejecutable del entorno queda en `.venv/bin/python`.
 
+En Windows, abre **`iniciar.bat`** con doble clic después de instalar. Comprueba `.venv` y sus dependencias, selecciona un puerto local libre y abre el navegador con la demostración lista. Si el navegador tarda en abrir, usa la dirección que aparece en la consola. Mantén abierta esa consola mientras usas el panel y presiona `Ctrl+C` para detenerlo. El arranque no realiza llamadas a Gemini.
+
 **Interfaz obligatoria**
 
 ```bash
@@ -60,15 +62,19 @@ Completa `GEMINI_API_KEY` en `.env` con una clave de tu proyecto y selecciona `G
 - La configuración inicial permite 18 intentos por operación, hasta tres fragmentos priorizados por documento, 30 segundos por intento y un reintento elegible. Ajusta `GEMINI_MAX_CALLS`, `GEMINI_CHUNKS_PER_DOCUMENT`, `GEMINI_TIMEOUT_SECONDS` y `GEMINI_RETRIES` en `.env`. Una recuperación de caché no consume llamadas. La caché excluida de Git se invalida con cambios de fuente, perfil, modelo, esquema y prompt.
 - Gemini recibe fragmentos de hasta 10.000 caracteres de texto documental. Las páginas conservan sus números. El motor local examina el texto extraíble del archivo completo y consolida duplicados de texto conservando sus fuentes.
 
-La instalación y la integración se verificaron con mocks del SDK. La prueba real queda a cargo de quien configure la clave. Antes de autorizar el envío, verifica la clasificación del lote y las condiciones de tratamiento y costo de tu plan. [Salida estructurada](https://ai.google.dev/gemini-api/docs/structured-output) · [Modelos](https://ai.google.dev/gemini-api/docs/models) · [Precios](https://ai.google.dev/gemini-api/docs/pricing) · [Condiciones](https://ai.google.dev/gemini-api/terms)
+La integración se verificó con mocks del SDK. El candidato configuró su clave en su entorno local. En el entorno de revisión no había `.env` ni variable `GEMINI_API_KEY`. Allí se comprobó la salida de error de `--check-gemini` y `--mode gemini`, y el modo automático reprodujo el JSON local de los seis casos sintéticos con cero llamadas externas. La comparación con una corrida real se realiza en el entorno que tiene la clave. [Salida estructurada](https://ai.google.dev/gemini-api/docs/structured-output) · [Modelos](https://ai.google.dev/gemini-api/docs/models) · [Precios](https://ai.google.dev/gemini-api/docs/pricing) · [Condiciones](https://ai.google.dev/gemini-api/terms)
 
 ## Panel y consultas
 
 ```powershell
-.\.venv\Scripts\python.exe web.py --output output --profile examples/perfil_demostracion.json
+.\.venv\Scripts\python.exe web.py
 ```
 
-Abre `http://127.0.0.1:8765`. Desde **Inicio** carga el lote o consulta la corrida de terminal. **Explorar** ofrece búsqueda bilingüe, filtros combinables y selección de columnas. **Alertas**, **Áreas** y **Evidencias** muestran prioridades, acciones propuestas y referencias. **Consultas** funciona localmente sobre los datos del lote y puede usar Gemini con autorización. **Reportes** descarga el lote completo o el resultado filtrado. **Configuración** comprueba el acceso al modelo sin exponer la clave. Las cargas toman hasta 50 archivos y 96 MB en total, se procesan en una carpeta temporal y se consultan desde memoria durante la sesión del servidor. [Capturas verificadas](docs/EVIDENCIAS.md)
+Abre `http://127.0.0.1:8765` para ese comando. El selector **Lote activo** abre con la demostración sintética de seis mandatos. También permite consultar el extracto público de Visa y volver a un análisis guardado por nombre y fecha. Los indicadores, alertas, preguntas, contradicciones y exportaciones corresponden al lote seleccionado. Los lotes oficiales llevan el origen que declara quien carga los archivos. [Capturas verificadas](docs/EVIDENCIAS.md) · [Fuentes públicas y reproducción](docs/FUENTES_PUBLICAS.md)
+
+**Nuevo análisis** acepta hasta 50 archivos y 96 MB en total. Para la demostración puedes elegir `examples/perfil_demostracion.json`. Las entradas se procesan en una carpeta temporal y cada resultado queda en un JSON independiente bajo `output_local/lotes/`, excluido de Git. Al reiniciar aparece la demostración y puedes volver a elegir los resultados guardados. `--output <carpeta>` abre primero una corrida de terminal válida. `--history <carpeta>` permite escoger otra ubicación local para el historial.
+
+Usa **Explorar** para buscar, combinar filtros y elegir columnas. **Alertas**, **Áreas** y **Evidencias** muestran las prioridades y sus referencias. **Consultas** admite el modo local y Gemini con autorización. **Reportes** descarga el lote completo o el resultado filtrado. **Configuración** comprueba el acceso al modelo.
 
 ## Reglas de negocio
 
@@ -98,3 +104,5 @@ node --test tests/test_web_search.cjs
 ```
 
 Node.js se usa únicamente para probar la búsqueda JavaScript. La verificación abarca el esquema, los nuevos formatos, la priorización, los PDF, las citas, las protecciones y los endpoints de exportación y consulta. Los ejemplos comparan resultados con expectativas manuales documentadas. [Mini-evaluación](docs/EVALUACION_DEMO.md) · [Registro de IA](PROMPTS.md)
+
+El candidato ejecutó personalmente las **33 pruebas** de la versión anterior y reportó 33 aprobadas. La revisión de esta versión volvió a ejecutarlas y añadió tres pruebas del arranque, selección y persistencia de lotes. Pasaron **36 pruebas Python**.

@@ -49,9 +49,16 @@
                         <h1 id="view-title" tabindex="-1">Vista ejecutiva</h1>
                         <p id="view-description"></p>
                     </div>
-                    <a class="button secondary" href="#reportes" id="review-reports" hidden>Ver reportes</a>
+                    <div class="page-actions">
+                        <label class="batch-picker" id="batch-picker" hidden>
+                            <span>Lote activo</span>
+                            <select id="batch-selector" aria-describedby="batch-status"><option value="" disabled>Selecciona un lote</option></select>
+                        </label>
+                        <a class="button secondary" href="#reportes" id="review-reports" hidden>Ver reportes</a>
+                    </div>
                 </header>
 
+                <p class="form-status run-status" id="batch-status" role="status" hidden></p>
                 <div class="lot-context" id="run-context" hidden>
                     <div><span>Fuente del lote</span><strong id="source-label"></strong></div>
                     <div><span>Fecha de referencia</span><strong id="reference-label"></strong></div>

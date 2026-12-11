@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from collections import OrderedDict
+from datetime import datetime, timezone
 from email import policy
 from email.parser import BytesParser
 from hashlib import sha256
@@ -10,15 +11,18 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import re
-from tempfile import TemporaryDirectory
-from threading import Lock
+from tempfile import NamedTemporaryFile, TemporaryDirectory
+from threading import Lock, Thread
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
+import webbrowser
 
 from lumina.actions import build_actions
 from lumina.chat import consult
 from lumina.excel import export_xlsx
 from lumina.gemini import GeminiError, GeminiSession, GeminiSettings
 from lumina.ingest import is_mandate_filename
+from lumina.profile import load_profile
 from lumina.report import executive_summary
 from lumina.schema import records_digest, validate_records
 from lumina.security import has_embedded_secret, safe_filename
@@ -27,6 +31,10 @@ from run import run_analysis
 
 
 ROOT = Path(__file__).resolve().parent
+DEMO_INPUT = ROOT / "examples" / "mandatos"
+DEMO_PROFILE = ROOT / "examples" / "perfil_demostracion.json"
+PUBLIC_RESULTS = ROOT / "fuentes_publicas" / "resultados"
+HISTORY_ID = re.compile(r"run-[a-f0-9]{32}")
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
@@ -41,14 +49,17 @@ WINDOWS_DEVICE = re.compile(r"(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[0-
 
 
 class ReportStore:
-    def __init__(self) -> None:
+    def __init__(self, history: Path | None = None, builtins: dict | None = None, default_batch_id: str = "demo") -> None:
         self.reports = OrderedDict()
         self.lock = Lock()
+        self.history = history
+        self.builtins = builtins or {}
+        self.default_batch_id = default_batch_id
 
     def register(self, report: dict) -> dict:
         key = uuid4().hex
         with self.lock:
-            report["id"] = key
+            report = {**report, "id": key}
             self.reports[key] = report
             if len(self.reports) > 8:
                 self.reports.popitem(last=False)
@@ -61,12 +72,79 @@ class ReportStore:
             self.reports.move_to_end(key)
             return self.reports[key]
 
+    def save_batch(self, report: dict) -> dict:
+        if self.history is None:
+            return self.register(report)
+        key = f"run-{uuid4().hex}"
+        label = "Análisis guardado"
+        if report["files"]:
+            name = report["files"][0]
+            label = f"Carga · {name[:44]}{'…' if len(name) > 44 else ''}"
+        info = batch_info(key, report, label, datetime.now(timezone.utc).isoformat())
+        saved = {
+            "batch": info, "records": report["records"], "summary": report["summary"], "files": report["files"],
+            "sidecar": {"metadata": report["metadata"], "details": report["details"]},
+        }
+        self.history.mkdir(parents=True, exist_ok=True)
+        temp = None
+        try:
+            with NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.history, prefix=".pendiente-", delete=False) as stream:
+                temp = Path(stream.name)
+                json.dump(saved, stream, ensure_ascii=False, allow_nan=False)
+            temp.replace(self.history / f"{key}.json")
+        finally:
+            if temp is not None:
+                temp.unlink(missing_ok=True)
+        return self.register({**report, "batch_id": key})
+
+    def _read_saved(self, path: Path) -> dict:
+        if not HISTORY_ID.fullmatch(path.stem) or path.is_symlink() or not path.is_file():
+            raise ValueError("El lote guardado no está disponible.")
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        if (not isinstance(saved, dict) or not isinstance(saved.get("batch"), dict)
+                or saved["batch"].get("id") != path.stem or not isinstance(saved.get("records"), list)
+                or not isinstance(saved.get("summary"), str) or not isinstance(saved.get("files"), list)
+                or not all(isinstance(name, str) for name in saved["files"]) or not isinstance(saved.get("sidecar"), dict)):
+            raise ValueError("El lote guardado tiene un formato inválido.")
+        return saved
+
+    def select(self, key: str | None = None) -> dict:
+        key = self.default_batch_id if key is None else key
+        if key in self.builtins:
+            report = self.builtins[key]
+        elif self.history is not None and HISTORY_ID.fullmatch(key):
+            saved = self._read_saved(self.history / f"{key}.json")
+            report = report_payload(saved["records"], saved["summary"], "Análisis guardado", saved["files"], saved["sidecar"])
+        else:
+            raise ValueError("Selecciona un lote disponible en el panel.")
+        return self.register({**report, "batch_id": key})
+
+    def catalog(self) -> dict:
+        batches = [batch_info(key, report, report["source"]) for key, report in self.builtins.items()]
+        saved_batches = []
+        for path in self.history.glob("run-*.json") if self.history is not None else ():
+            try:
+                saved = self._read_saved(path)
+                info = saved["batch"]
+                if isinstance(info.get("created_at"), str) and isinstance(info.get("label"), str):
+                    saved_batches.append(info)
+            except (ValueError, OSError):
+                continue
+        batches.extend(sorted(saved_batches, key=lambda info: info["created_at"], reverse=True))
+        return {"batches": batches, "default_batch_id": self.default_batch_id}
+
+
+def batch_info(key: str, report: dict, label: str, created_at: str | None = None) -> dict:
+    return {"id": key, "label": label, "dataset": report["metadata"]["dataset"],
+            "record_count": len(report["records"]), "created_at": created_at}
+
 
 def report_payload(records: list[dict], summary: str, source: str, files: list[str], sidecar: dict | None = None) -> dict:
     validate_records(records)
     if sidecar is not None and (not isinstance(sidecar, dict) or not isinstance(sidecar.get("metadata"), dict)):
         raise ValueError("analisis.json debe contener los metadatos del lote.")
-    if has_embedded_secret(json.dumps(records, ensure_ascii=False)) or has_embedded_secret(summary):
+    if any(has_embedded_secret(value) for value in (json.dumps(records, ensure_ascii=False), summary,
+                                                     json.dumps(sidecar, ensure_ascii=False))):
         raise ValueError("El reporte guardado contiene un valor que requiere revisión de seguridad.")
     sidecar = sidecar or {}
     metadata = {"mode": "unknown", "reference_date": None, "dataset": "unspecified", "warnings": [], **sidecar.get("metadata", {})}
@@ -86,6 +164,58 @@ def report_payload(records: list[dict], summary: str, source: str, files: list[s
         "details": details,
         "actions": build_actions(records, details),
     }
+
+
+def read_report(directory: Path, label: str) -> dict | None:
+    result_path = directory / "mandatos.json"
+    if not result_path.is_file():
+        return None
+    records = json.loads(result_path.read_text(encoding="utf-8-sig"))
+    summary_path = directory / "resumen.md"
+    summary = summary_path.read_text(encoding="utf-8-sig") if summary_path.is_file() else ""
+    sidecar_path = directory / "analisis.json"
+    sidecar = json.loads(sidecar_path.read_text(encoding="utf-8-sig")) if sidecar_path.is_file() else None
+    return report_payload(records, summary, label, [], sidecar)
+
+
+def _usable_report(directory: Path, label: str) -> dict | None:
+    try:
+        return read_report(directory, label)
+    except (OSError, ValueError):
+        return None
+
+
+def initial_reports(history: Path, terminal_path: Path | None = None) -> ReportStore:
+    profile = load_profile(DEMO_PROFILE)
+
+    def is_demo(report: dict | None) -> bool:
+        if not report or not report["records"]:
+            return False
+        meta = report["metadata"]
+        return (meta["dataset"] == "synthetic" and meta["mode"] == "local" and meta.get("source") == DEMO_INPUT.name
+                and meta.get("company") == profile.company and meta.get("reference_date") == profile.reference_date.isoformat())
+
+    committed = _usable_report(ROOT / "output", "Demostración")
+    if is_demo(committed):
+        demo = committed
+    else:
+        cache = history / "demostracion"
+        demo = _usable_report(cache, "Demostración")
+        if not is_demo(demo):
+            run_analysis(DEMO_INPUT, DEMO_PROFILE, cache, mode="local", dataset="synthetic")
+            demo = read_report(cache, "Demostración")
+
+    builtins = {"demo": demo}
+    public = _usable_report(PUBLIC_RESULTS, "Documentos públicos")
+    if public and public["metadata"]["dataset"] == "public":
+        builtins["public"] = public
+    default_id = "demo"
+    terminal = _usable_report(terminal_path, "Salida de la terminal") if terminal_path else committed
+    if terminal and terminal["metadata"].get("records_sha256") != demo["metadata"].get("records_sha256"):
+        builtins["terminal"] = {**terminal, "source": "Salida de la terminal"}
+        if terminal_path:
+            default_id = "terminal"
+    return ReportStore(history, builtins, default_id)
 
 
 def gemini_status(server, *, check: bool = False) -> dict:
@@ -154,7 +284,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.is_local():
             return
-        path = self.path.split("?", 1)[0]
+        url = urlsplit(self.path)
+        path = url.path
         if path in ASSETS:
             filename, content_type = ASSETS[path]
             self.reply(HTTPStatus.OK, (ROOT / "web" / filename).read_bytes(), content_type)
@@ -162,21 +293,23 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/status":
             self.json_reply(HTTPStatus.OK, gemini_status(self.server))
             return
+        if path == "/api/batches":
+            self.json_reply(HTTPStatus.OK, self.server.reports.catalog())
+            return
         if path != "/api/report":
             self.json_reply(HTTPStatus.NOT_FOUND, {"error": "Ruta desconocida."})
             return
 
         config = self.server.config
-        result_path = config.output / "mandatos.json"
         try:
-            report = None
-            if result_path.is_file():
-                records = json.loads(result_path.read_text(encoding="utf-8-sig"))
-                summary_path = config.output / "resumen.md"
-                summary = summary_path.read_text(encoding="utf-8-sig") if summary_path.is_file() else ""
-                sidecar_path = config.output / "analisis.json"
-                sidecar = json.loads(sidecar_path.read_text(encoding="utf-8-sig")) if sidecar_path.is_file() else None
-                report = self.server.reports.register(report_payload(records, summary, "Salida de la terminal", [], sidecar))
+            store = self.server.reports
+            requested = parse_qs(url.query, keep_blank_values=True).get("batch", [None])[0]
+            if requested is not None or store.builtins:
+                report = store.select(requested)
+            else:
+                report = read_report(config.output, "Salida de la terminal")
+                if report:
+                    report = store.register(report)
             self.json_reply(HTTPStatus.OK, {"report": report, "defaultProfile": config.profile.is_file(),
                                             "status": gemini_status(self.server)})
         except (ValueError, OSError) as exc:
@@ -208,7 +341,7 @@ class Handler(BaseHTTPRequestHandler):
 
             with TemporaryDirectory(prefix="lumina-") as workdir:
                 report = self.analyze(message, Path(workdir))
-            self.json_reply(HTTPStatus.OK, self.server.reports.register(report))
+            self.json_reply(HTTPStatus.OK, self.server.reports.save_batch(report))
         except (ValueError, OSError) as exc:
             self.error_reply(exc)
 
@@ -326,17 +459,28 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--port", default=8765, type=int, help="Puerto local (por defecto, 8765)")
-    parser.add_argument("--output", default=ROOT / "output", type=Path, help="Carpeta con el informe a consultar")
+    parser.add_argument("--output", type=Path, help="Carpeta de una corrida de terminal para abrirla primero")
     parser.add_argument("--profile", default=ROOT / "data" / "perfil_empresa.json", type=Path, help="Perfil para cargas sin un JSON propio")
+    parser.add_argument("--history", default=ROOT / "output_local" / "lotes", type=Path, help="Directorio local para conservar los lotes")
+    parser.add_argument("--open-browser", action="store_true", help="Abre el panel al iniciar el servidor")
     config = parser.parse_args()
-    with ThreadingHTTPServer(("127.0.0.1", config.port), Handler) as server:
-        server.config = config
-        server.reports = ReportStore()
-        print(f"Panel Lumina: http://127.0.0.1:{server.server_port}", flush=True)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
+    try:
+        with ThreadingHTTPServer(("127.0.0.1", config.port), Handler) as server:
+            server.config = config
+            server.reports = initial_reports(config.history, config.output)
+            address = f"http://127.0.0.1:{server.server_port}"
+            print(f"Panel Lumina: {address}", flush=True)
+            if config.open_browser:
+                Thread(target=webbrowser.open, args=(address,), daemon=True).start()
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+    except (OSError, ValueError) as exc:
+        message = str(exc)
+        if has_embedded_secret(message):
+            message = "Revisa la configuración y los archivos de la demostración."
+        parser.exit(2, f"No se pudo iniciar Lumina. {message}\n")
 
 
 if __name__ == "__main__":
