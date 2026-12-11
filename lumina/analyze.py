@@ -18,6 +18,23 @@ IDENTIFIER = re.compile(
     r"(?:AN|VBN|VB|MC|MCB|MM|GL|VE|AP|EU|ME|NA|LA)[- ]?\d{3,}(?:[-.][A-Z0-9]+)?)\b"
 )
 REFERENCE_TITLE = re.compile(r"\b(?:manual|handbook|fact sheet|reference guide|core rules|processing rules|operating regulations)\b", re.I)
+TITLE_PREAMBLE = re.compile(
+    r"^(?:©|(?:page|pagina|copyright|confidential|confidencial)\b)|"
+    r"\b(?:visa public|synthetic demonstration|fictional data|not (?:an? )?official|no es (?:un )?(?:aviso|documento) oficial)\b|"
+    r"^(?:(?:independent|internal|synthetic|fictional|sample|demo|independiente)\s+)*"
+    r"(?:test fixture|testing fixture|test document|synthetic document|sample document|"
+    r"documento (?:sintetico|ficticio|de prueba)|material de prueba|for testing only|solo para pruebas)"
+    r"(?:$|\s*(?:[/|:–—-]|\())"
+)
+TITLE_SECTION = re.compile(r"^\d{1,3}(?:(?:\.\d+)*[.)]|\s*[/|–—])\s+")
+TITLE_GENERIC = re.compile(
+    r"^(?:(?:visa(?:net)?|master\s*card)\s+)?"
+    r"(?:(?:network|implementation|compliance|operational|technical)\s+)?"
+    r"(?:bulletin|notice|announcement|mandate|boletin|aviso|anuncio|mandato|"
+    r"table of contents|contents|scope(?: and applicability)?|effective date|applicability|"
+    r"alcance(?: y aplicabilidad)?|vigencia|apendice|appendix|introduccion|introduction)$"
+)
+TITLE_BODY = re.compile(r"\b(?:must|shall|applies to|effective on|aplica a|deben|deberan)\b")
 ACTION_CLAUSE = re.compile(
     r"\b(?:(?P<mandatory>must|shall|(?:are |is )?required to|deben?|deberan?)|"
     r"(?P<optional>may (?:choose to|opt to)|are encouraged to|se recomienda))\s+(?P<action>[^.!?;]+)"
@@ -57,12 +74,74 @@ def _brands_in(text: str) -> set[str]:
     return {"Visa" if match[0].lower().startswith("visa") else "Mastercard" for match in BRANDS.finditer(text)}
 
 
+def _title_candidate(item: Passage) -> str | None:
+    title = (item.value or item.text).strip(" *#`")
+    key = normalized(title)
+    if not title or key in {"unknown", "not stated", "tbd", "n/a", "por confirmar"} or TITLE_PREAMBLE.search(key):
+        return None
+    if item.kind == "title" and item.value:
+        return title
+    if item.kind or not 5 <= len(title) <= 150 or len(title.split()) < 2:
+        return None
+    if title.endswith((".", ";", ":", "?")) or TITLE_SECTION.match(key) or TITLE_BODY.search(key):
+        return None
+    return title
+
+
+def _find_title(items: list[Passage], identifier: str | None) -> tuple[str | None, Passage | None]:
+    titles = [item for item in items if item.kind == "title" and item.value]
+    for item in titles:
+        if title := _title_candidate(item):
+            return title, item
+
+    # Use the early document header and prefer substantive lines adjacent to its metadata.
+    header = items[:18]
+    metadata_start = next((index for index, item in enumerate(header)
+                           if item.kind in {"id", "brand", "published"} and item.value), None)
+    candidates = []
+    fallback = None
+    for index, item in enumerate(header):
+        if not (title := _title_candidate(item)) or title == identifier:
+            continue
+        heading = normalized(IDENTIFIER.sub("", title).strip(" /|:-–—"))
+        if TITLE_GENERIC.fullmatch(heading) or BRANDS.fullmatch(heading):
+            # A brand bulletin with an ID can still identify a notice lacking a separate title.
+            if fallback is None and IDENTIFIER.search(title) and _brands_in(title):
+                fallback = (title, item)
+            continue
+        candidates.append((index, title, item))
+    if metadata_start is not None:
+        leading = [(title, item) for index, title, item in candidates if index < metadata_start]
+        if leading:
+            return leading[-1]
+    if candidates:
+        _, title, item = candidates[0]
+        return title, item
+    return fallback or (None, None)
+
+
 def get_identity(items: list[Passage], evidence: Evidence) -> tuple[str | None, str | None, str | None]:
+    stated_id = first_field(items, "id")
+    identifier = None
+    identifier_passage = None
+    if stated_id:
+        match = IDENTIFIER.search(stated_id.value)
+        value = (match[0] if match else stated_id.value).strip(" #*`")
+        if re.fullmatch(r"[\w][\w .:/-]{0,55}", value) and any(char.isdigit() for char in value):
+            identifier = value
+            identifier_passage = stated_id
+    else:
+        for item in items[:8]:
+            match = IDENTIFIER.search(item.text)
+            if match:
+                identifier = match[0]
+                identifier_passage = item
+                break
+
+    title, title_passage = _find_title(items, identifier)
     brand: str | None = None
     stated_brand = first_field(items, "brand")
-    stated_title = first_field(items, "title")
-    stated_id = first_field(items, "id")
-    for possible_sources in ([stated_brand], [stated_title], [stated_id], items[:5], items):
+    for possible_sources in ([stated_brand], [title_passage], [stated_id], items[:5], items):
         found = [(name, item) for item in possible_sources if item for name in _brands_in(item.value or item.text)]
         if found:
             if len({name for name, _ in found}) == 1:
@@ -72,32 +151,10 @@ def get_identity(items: list[Passage], evidence: Evidence) -> tuple[str | None, 
                 for name, item in found[:4]:
                     evidence.add("brand", item.text, name)
             break
-
-    identifier = None
-    if stated_id:
-        match = IDENTIFIER.search(stated_id.value)
-        value = (match[0] if match else stated_id.value).strip(" #*`")
-        if re.fullmatch(r"[\w][\w .:/-]{0,55}", value) and any(char.isdigit() for char in value):
-            identifier = value
-            evidence.add("mandate_id", stated_id.text, identifier)
-    else:
-        for item in items[:8]:
-            match = IDENTIFIER.search(item.text)
-            if match:
-                identifier = match[0]
-                evidence.add("mandate_id", item.text, identifier)
-                break
-
-    if not stated_title:
-        stated_title = next((item for item in items[:8] if not item.kind
-                             and 5 <= len(item.text) <= 150 and len(item.text.split()) >= 2
-                             and not item.text.endswith((".", ";", ":", "?"))
-                             and not re.match(r"^(?:©|page\b|página\b|confidential\b|copyright\b)", item.text, re.I)
-                             and not re.search(r"\b(?:must|shall|applies to|effective on|visa public|synthetic demonstration)\b", item.text, re.I)
-                             and not (identifier and item.text.strip(" #*") == identifier)), None)
-    title = (stated_title.value or stated_title.text).strip(" *#`") if stated_title else None
-    if title and stated_title:
-        evidence.add("title", stated_title.text, title)
+    if identifier_passage and identifier:
+        evidence.add("mandate_id", identifier_passage.text, identifier)
+    if title_passage and title:
+        evidence.add("title", title_passage.text, title)
     return identifier, brand, title
 
 
@@ -169,6 +226,8 @@ def analyze_document(
 ) -> dict:
     items, attempted_instruction = passages(source.text)
     evidence_index = EvidenceIndex(source)
+    evidence = Evidence(evidence_index)
+    mandate_id, brand, title = get_identity(items, evidence)
     # Native fields precede literal, validated semantic hints.
     seen = set(items)
     for item in semantic_passages:
@@ -178,8 +237,6 @@ def analyze_document(
         if not hint_is_untrusted:
             items.append(item)
             seen.add(item)
-    evidence = Evidence(evidence_index)
-    mandate_id, brand, title = get_identity(items, evidence)
     source_questions = []
     if source.unreadable_pages:
         pages = ", ".join(map(str, source.unreadable_pages[:12]))

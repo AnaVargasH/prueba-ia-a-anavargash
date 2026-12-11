@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
@@ -106,6 +106,53 @@ def fetch(url, path, *, data=None, media="application/json"):
 
 
 class BatchApiTests(unittest.TestCase):
+    def test_gemini_connection_tracks_requests_and_not_saved_or_cached_modes(self):
+        boundary = "lumina-gemini-status-test"
+        media = f"multipart/form-data; boundary={boundary}"
+        quote = "Acquirers in Colombia must register the transaction reference."
+        notice = ("Title: Transaction reference registration\nMandate ID: DEMO-STATUS-01\nBrand: Visa\n"
+                  "Audience: Acquirers\nCountries: Colombia\nEffective date: 2026-12-24\n" + quote).encode()
+
+        def upload(url, mode):
+            fields = ''.join(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'
+                             for name, value in (("mode", mode), ("allow_external", "true")))
+            header = (f'{fields}--{boundary}\r\nContent-Disposition: form-data; name="documents"; '
+                      'filename="notice.txt"\r\nContent-Type: text/plain\r\n\r\n')
+            payload = header.encode() + notice + f"\r\n--{boundary}--\r\n".encode()
+            return fetch(url, "/api/analyze", data=payload, media=media)
+
+        sdk = Mock()
+        sdk.models.generate_content.return_value.text = json.dumps({
+            "facts": [{"kind": "action", "quote": quote, "page": None}], "summary": "", "summary_quote": "",
+        })
+        with TemporaryDirectory() as folder:
+            history = Path(folder)
+            settings = GeminiSettings(key="simulated", cache_dir=history / "cache")
+            with patch("web.GeminiSettings.load", return_value=settings), patch("lumina.gemini.genai.Client", return_value=sdk):
+                with serve_batches(history) as url:
+                    local = upload(url, "local")
+                    self.assertEqual(local["metadata"]["mode"], "local")
+                    self.assertEqual(local["status"]["connection"], "not_checked")
+                    assisted = upload(url, "gemini")
+                    self.assertEqual(assisted["metadata"]["mode"], "gemini")
+                    self.assertEqual(assisted["status"]["connection"], "connected")
+                with serve_batches(history) as url:
+                    previous = fetch(url, f"/api/report?batch={assisted['batch_id']}")
+                    self.assertEqual(previous["report"]["metadata"]["mode"], "gemini")
+                    self.assertEqual(previous["status"]["connection"], "not_checked")
+                    cached = upload(url, "gemini")
+                    self.assertEqual(cached["metadata"]["cache_hits"], 1)
+                    self.assertEqual(cached["status"]["connection"], "not_checked")
+                    sdk.models.generate_content.return_value.text = json.dumps({"answer": "Consulta verificada.", "citations": [1]})
+                    answer = fetch(url, "/api/chat", data=json.dumps({
+                        "report_id": cached["id"], "question": "¿Qué obligación indica DEMO-STATUS-01?",
+                        "mode": "gemini", "allow_external": True,
+                    }).encode())
+                    self.assertEqual(answer["mode"], "gemini")
+                    self.assertEqual(answer["status"]["connection"], "connected")
+        self.assertEqual(sdk.models.generate_content.call_count, 2)
+        sdk.models.get.assert_not_called()
+
     def test_upload_uses_bundled_profile_or_reports_pending_without_it(self):
         boundary = "lumina-profile-test"
         media = f"multipart/form-data; boundary={boundary}"

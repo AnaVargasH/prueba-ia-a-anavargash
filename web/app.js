@@ -148,17 +148,17 @@ function showGeminiStatus() {
     const connectionLabels = {
         connected: "Conexión verificada", ok: "Conexión verificada", ready: "Conexión verificada",
         error: "Error de conexión", failed: "Error de conexión", unavailable: "Sin conexión verificada",
-        not_checked: "Configurado, sin comprobar", disabled: "Sin configurar",
+        not_checked: "Sin verificar en esta sesión", disabled: "Sin configurar",
     };
-    const label = status?.configured ? (connectionLabels[status.connection] ?? "Configurado, sin comprobar") : (status ? "Sin configurar" : "Estado no disponible");
+    const label = status?.configured ? (connectionLabels[status.connection] ?? connectionLabels.not_checked) : (status ? "Sin configurar" : "Estado no disponible");
     byId("gemini-label").textContent = label;
     byId("config-chip").textContent = label;
     byId("check-gemini").disabled = !status?.configured;
     const details = byId("config-details");
     details.replaceChildren();
-    field(details, "Gemini", label);
+    field(details, "Conexión Gemini", label);
     field(details, "Modelo configurado", status?.model);
-    field(details, "Último modo utilizado", modeLabels[state.report?.metadata?.mode] ?? "Sin registro");
+    field(details, "Motor del lote activo", modeLabels[state.report?.metadata?.mode] ?? "Sin registro");
     byId("chat-mode-help").textContent = status?.configured
         ? "La consulta local está disponible. Gemini requiere tu autorización para compartir la pregunta y los fragmentos necesarios."
         : "La consulta local está disponible. La consulta semántica con Gemini requiere configurar la API en el entorno.";
@@ -167,6 +167,10 @@ function showGeminiStatus() {
 async function fetchJson(url, options) {
     const response = await fetch(url, options);
     const payload = await response.json();
+    if (payload.status) {
+        state.status = payload.status;
+        showGeminiStatus();
+    }
     if (!response.ok) throw new Error(payload.error ?? "La solicitud no se pudo completar.");
     return payload;
 }

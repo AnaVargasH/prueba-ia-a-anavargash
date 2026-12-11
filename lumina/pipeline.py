@@ -141,7 +141,7 @@ def _details(group: list[SourceDocument], record: dict, extraction: ExtractionRe
 
 def analyze_batch(input_path: Path, profile_path: Path | None, *, skip_paths: tuple[Path, ...] = (),
                   mode: str = "local", allow_external: bool = False, dataset: str = "unspecified",
-                  settings: GeminiSettings | None = None) -> Batch:
+                  settings: GeminiSettings | None = None, on_gemini_success=None) -> Batch:
     if mode not in MODES or dataset not in DATASETS:
         raise ValueError("Selecciona un modo y un origen de datos admitidos.")
     if mode == "gemini" and not allow_external:
@@ -159,7 +159,7 @@ def analyze_batch(input_path: Path, profile_path: Path | None, *, skip_paths: tu
     if mode != "local" and allow_external:
         try:
             configuration = configuration or GeminiSettings.load()
-            session = GeminiSession(configuration)
+            session = GeminiSession(configuration, on_success=on_gemini_success)
         except GeminiError as exc:
             if mode == "gemini":
                 raise

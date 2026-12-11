@@ -327,9 +327,15 @@ def determine_scope(items: list[Passage], brand: str | None, profile: Profile, e
     if questions:
         return Scope("pending", "Falta confirmar información de alcance entre el documento y el perfil.",
                      sorted(roles), countries, sorted(systems), questions)
-    if matching_markets != company_markets or matching_roles != company_roles:
-        return Scope("partial", "Coincide parte de la operación. Mercados coincidentes: " + ", ".join(countries)
-                     + ". Roles coincidentes: " + ", ".join(sorted(matching_roles)) + ".",
-                     sorted(roles), countries, sorted(systems), [])
+    outside_brand = set() if worldwide else markets - denied_markets - company_markets
+    if outside_brand or matching_markets != company_markets or matching_roles != company_roles:
+        reason = f"Coincide parte de la operación en {', '.join(countries)} para {', '.join(sorted(matching_roles))}."
+        if outside_brand:
+            outside = sorted(outside_brand)
+            labels = ", ".join(outside[:6])
+            if len(outside) > 6:
+                labels += f" y {len(outside) - 6} más"
+            reason += f" El mandato también abarca mercados fuera del alcance de la marca en el perfil ({labels})."
+        return Scope("partial", reason, sorted(roles), countries, sorted(systems), [])
     return Scope("yes", "La marca, los roles y los mercados expresos coinciden con el perfil.",
                  sorted(roles), countries, sorted(systems), [])

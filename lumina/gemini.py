@@ -191,13 +191,14 @@ def _failure(exc: Exception) -> GeminiError:
 
 
 class GeminiSession:
-    def __init__(self, settings: GeminiSettings, *, sdk=None):
+    def __init__(self, settings: GeminiSettings, *, sdk=None, on_success=None):
         if not settings.key:
             raise GeminiError("missing_key", "Configura GEMINI_API_KEY en .env para usar Gemini.")
         self.settings = settings
         self.calls = 0
         self.cached = 0
         self.blocked = None
+        self.on_success = on_success
         self.sdk = sdk if sdk is not None else genai.Client(
             api_key=settings.key, vertexai=False,
             http_options=types.HttpOptions(timeout=settings.timeout_seconds * 1000,
@@ -217,7 +218,7 @@ class GeminiSession:
                 raise GeminiError("budget", "Se alcanzó el máximo configurado de llamadas Gemini para esta operación.")
             self.calls += 1
             try:
-                return action()
+                response = action()
             except (errors.APIError, httpx.HTTPError, TimeoutError, OSError, ValueError, TypeError) as exc:
                 problem = _failure(exc)
                 if not problem.retryable or attempt == self.settings.retries or self.calls >= self.settings.max_calls:
@@ -225,6 +226,10 @@ class GeminiSession:
                         self.blocked = problem
                     raise problem from None
                 sleep(min(2 ** attempt, 4))
+            else:
+                if self.on_success is not None:
+                    self.on_success(self.settings)
+                return response
 
     def check(self) -> None:
         self._request(lambda: self.sdk.models.get(model=self.settings.model))

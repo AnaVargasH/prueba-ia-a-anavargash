@@ -88,7 +88,7 @@ def _statement(record: dict, actions: list[dict], topics: set[str]) -> str:
     return f"{record['mandate_id']} · " + ". ".join(part.rstrip(".") for part in parts) + "."
 
 
-def consult(report: dict, question: str, *, mode: str = "local", allow_external: bool = False) -> dict:
+def consult(report: dict, question: str, *, mode: str = "local", allow_external: bool = False, on_gemini_success=None) -> dict:
     if not isinstance(question, str) or not question.strip() or len(question) > 700 or mode not in MODES:
         raise ValueError("Escribe una pregunta de hasta 700 caracteres y selecciona un modo válido.")
     if has_embedded_secret(question) or untrusted_document(SourceDocument(Path("consulta"), question)):
@@ -117,7 +117,7 @@ def consult(report: dict, question: str, *, mode: str = "local", allow_external:
     actual = "local"
     if mode != "local" and allow_external and contexts:
         try:
-            session = GeminiSession(GeminiSettings.load())
+            session = GeminiSession(GeminiSettings.load(), on_success=on_gemini_success)
             try:
                 synthesis = session.answer(question, contexts[:8])
             finally:

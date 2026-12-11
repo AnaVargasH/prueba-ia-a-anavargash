@@ -5,6 +5,7 @@ from collections import OrderedDict
 from datetime import datetime, timezone
 from email import policy
 from email.parser import BytesParser
+from functools import partial
 from hashlib import sha256
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -229,12 +230,20 @@ def initial_reports(history: Path, terminal_path: Path | None = None) -> ReportS
     return ReportStore(history, builtins, default_id)
 
 
+def gemini_signature(settings: GeminiSettings) -> bytes:
+    return sha256((settings.key + "\n" + settings.model).encode()).digest()
+
+
+def record_gemini_success(server, settings: GeminiSettings) -> None:
+    server.gemini_connection = (gemini_signature(settings), "connected", "Gemini respondió en esta sesión.")
+
+
 def gemini_status(server, *, check: bool = False) -> dict:
     try:
         settings = GeminiSettings.load()
     except GeminiError as exc:
         return {"configured": False, "model": None, "connection": "error", "message": str(exc)}
-    signature = sha256((settings.key + "\n" + settings.model).encode()).digest()
+    signature = gemini_signature(settings)
     connection = "not_checked" if settings.key else "missing_key"
     message = "" if settings.key else "Configura una clave en el archivo .env para habilitar Gemini."
     if check and settings.key:
@@ -348,7 +357,8 @@ class Handler(BaseHTTPRequestHandler):
             message = self.read_multipart(MAX_UPLOAD_BYTES)
             with TemporaryDirectory(prefix="lumina-") as workdir:
                 report = self.analyze(message, Path(workdir))
-            self.json_reply(HTTPStatus.OK, self.server.reports.save_batch(report))
+            saved = self.server.reports.save_batch(report)
+            self.json_reply(HTTPStatus.OK, {**saved, "status": gemini_status(self.server)})
         except (ValueError, OSError) as exc:
             self.error_reply(exc)
 
@@ -372,7 +382,10 @@ class Handler(BaseHTTPRequestHandler):
         problem = str(exc)
         if has_embedded_secret(problem):
             problem = "La entrada contiene un valor que requiere revisión de seguridad."
-        self.json_reply(HTTPStatus.UNPROCESSABLE_ENTITY, {"error": problem})
+        payload = {"error": problem}
+        if self.path == "/api/analyze":
+            payload["status"] = gemini_status(self.server)
+        self.json_reply(HTTPStatus.UNPROCESSABLE_ENTITY, payload)
 
     def handle_json_request(self):
         size = int(self.headers.get("Content-Length", "0"))
@@ -387,8 +400,9 @@ class Handler(BaseHTTPRequestHandler):
         report = self.server.reports.get(payload.get("report_id"))
         if self.path == "/api/chat":
             answer = consult(report, payload.get("question"), mode=payload.get("mode", "local"),
-                             allow_external=payload.get("allow_external") is True)
-            self.json_reply(HTTPStatus.OK, answer)
+                             allow_external=payload.get("allow_external") is True,
+                             on_gemini_success=partial(record_gemini_success, self.server))
+            self.json_reply(HTTPStatus.OK, {**answer, "status": gemini_status(self.server)})
             return
         self.export(report, payload)
 
@@ -463,7 +477,8 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("Selecciona al menos un documento para analizar.")
         batch = analyze_batch(documents, dashboard_profile(self.server.config), mode=options.get("mode", "local"),
                               allow_external=options.get("allow_external") in {"true", "on", "1"},
-                              dataset=options.get("dataset", "unspecified"))
+                              dataset=options.get("dataset", "unspecified"),
+                              on_gemini_success=partial(record_gemini_success, self.server))
         summary = executive_summary(batch.records, batch.metadata, batch.details)
         return report_payload(batch.records, summary, "Carga desde el navegador", filenames, batch.sidecar())
 
