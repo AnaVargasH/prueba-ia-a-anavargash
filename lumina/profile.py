@@ -40,7 +40,7 @@ class BrandScope:
 
 @dataclass(frozen=True)
 class Profile:
-    reference_date: date
+    reference_date: date | None
     company: str
     brands: tuple[str, ...] | None
     roles: tuple[str, ...] | None

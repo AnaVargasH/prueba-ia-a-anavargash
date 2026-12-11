@@ -62,7 +62,7 @@ class Mandate(_Strict):
         return value
 
 
-def validate_records(records) -> None:
+def validate_records(records, *, without_reference: bool = False) -> None:
     if not isinstance(records, list):
         raise ValueError("mandatos.json debe contener una lista.")
     for index, record in enumerate(records, 1):
@@ -70,7 +70,8 @@ def validate_records(records) -> None:
             validated = Mandate.model_validate(record)
         except ValidationError:
             raise ValueError(f"El mandato {index} no cumple el contrato de 18 campos y citas de hasta 25 palabras.") from None
-        if (validated.effective_date is None) != (validated.days_to_effective is None):
+        if (validated.effective_date is None and validated.days_to_effective is not None
+                or not without_reference and validated.effective_date is not None and validated.days_to_effective is None):
             raise ValueError(f"El mandato {index} tiene valores de vigencia incompletos.")
         if validated.penalty.stated != bool(validated.penalty.text):
             raise ValueError(f"El mandato {index} no tiene una penalización coherente con su importe.")

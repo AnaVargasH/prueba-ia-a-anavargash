@@ -231,7 +231,7 @@ def analyze_document(
     dates, ambiguous = date_candidates(items)
     date_order = sorted(dates)
     effective = date_order[0] if date_order else None
-    days = (effective - profile.reference_date).days if effective else None
+    days = (effective - profile.reference_date).days if effective and profile.reference_date else None
     for value in date_order:
         text, anchor = dates[value]
         evidence.add("effective_date", text, anchor)

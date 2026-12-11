@@ -22,6 +22,7 @@ from lumina.chat import consult
 from lumina.excel import export_xlsx
 from lumina.gemini import GeminiError, GeminiSession, GeminiSettings
 from lumina.ingest import is_mandate_filename
+from lumina.pipeline import analyze_batch
 from lumina.profile import load_profile
 from lumina.report import executive_summary
 from lumina.schema import records_digest, validate_records
@@ -43,7 +44,6 @@ ASSETS = {
     "/style.css": ("style.css", "text/css; charset=utf-8"),
 }
 MAX_UPLOAD_BYTES = 96 * 1024 * 1024
-MAX_PROFILE_BYTES = 1024 * 1024
 MAX_FILES = 50
 VALID_FILENAME = re.compile(r'^[^<>:"/\\|?*\x00-\x1f]+$')
 WINDOWS_DEVICE = re.compile(r"(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[0-9¹²³])", re.IGNORECASE)
@@ -141,9 +141,10 @@ def batch_info(key: str, report: dict, label: str, created_at: str | None = None
 
 
 def report_payload(records: list[dict], summary: str, source: str, files: list[str], sidecar: dict | None = None) -> dict:
-    validate_records(records)
     if sidecar is not None and (not isinstance(sidecar, dict) or not isinstance(sidecar.get("metadata"), dict)):
         raise ValueError("analisis.json debe contener los metadatos del lote.")
+    without_reference = sidecar is not None and sidecar["metadata"].get("reference_date") is None
+    validate_records(records, without_reference=without_reference)
     if any(has_embedded_secret(value) for value in (json.dumps(records, ensure_ascii=False), summary,
                                                      json.dumps(sidecar, ensure_ascii=False))):
         raise ValueError("El reporte guardado contiene un valor que requiere revisión de seguridad.")
@@ -263,27 +264,14 @@ def upload_filename(raw_name: str | None) -> str:
     return raw_name
 
 
-def saved_profile(config) -> Path | None:
-    history = getattr(config, "history", None)
-    return history / "perfil_activo.json" if history is not None else None
-
-
-def active_profile(config) -> tuple[Path, str]:
-    saved = saved_profile(config)
-    return (saved, "custom") if saved is not None and saved.exists() else (config.profile, "default")
-
-
-def profile_status(config) -> dict:
-    path, source = active_profile(config)
-    try:
-        profile = load_profile(path)
-        if has_embedded_secret(profile.company):
-            raise ValueError("Posible credencial en el nombre de la empresa.")
-    except ValueError:
-        return {"valid": False, "company": None, "reference_date": None, "source": source,
-                "message": "No hay un perfil de empresa válido. Selecciona un archivo JSON en Configuración."}
-    return {"valid": True, "company": profile.company or "Empresa sin nombre", "reference_date": profile.reference_date.isoformat(),
-            "source": source, "message": "Perfil incluido de Lumina Pay para demostración." if path == DEMO_PROFILE else ""}
+def dashboard_profile(config) -> Path | None:
+    for path in dict.fromkeys((config.profile, DEMO_PROFILE)):
+        try:
+            if not has_embedded_secret(load_profile(path).company):
+                return path
+        except ValueError:
+            continue
+    return None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -326,9 +314,6 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/status":
             self.json_reply(HTTPStatus.OK, gemini_status(self.server))
             return
-        if path == "/api/profile":
-            self.json_reply(HTTPStatus.OK, profile_status(self.server.config))
-            return
         if path == "/api/batches":
             self.json_reply(HTTPStatus.OK, self.server.reports.catalog())
             return
@@ -346,22 +331,17 @@ class Handler(BaseHTTPRequestHandler):
                 report = read_report(config.output, "Salida de la terminal") if config.output else None
                 if report:
                     report = store.register(report)
-            profile = profile_status(config)
-            self.json_reply(HTTPStatus.OK, {"report": report, "defaultProfile": profile["valid"], "profile": profile,
-                                            "status": gemini_status(self.server)})
+            self.json_reply(HTTPStatus.OK, {"report": report, "status": gemini_status(self.server)})
         except (ValueError, OSError) as exc:
             self.error_reply(exc)
 
     def do_POST(self):
         if not self.is_local():
             return
-        if self.path not in {"/api/analyze", "/api/check", "/api/chat", "/api/export", "/api/profile"}:
+        if self.path not in {"/api/analyze", "/api/check", "/api/chat", "/api/export"}:
             self.json_reply(HTTPStatus.NOT_FOUND, {"error": "Ruta desconocida."})
             return
         try:
-            if self.path == "/api/profile" and self.headers.get_content_type() == "multipart/form-data":
-                self.change_profile(self.read_multipart(MAX_PROFILE_BYTES + 4096))
-                return
             if self.path != "/api/analyze":
                 self.handle_json_request()
                 return
@@ -388,30 +368,6 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("La carga multipart está incompleta o es inválida.")
         return message
 
-    def change_profile(self, message):
-        parts = list(message.iter_parts())
-        if (len(parts) != 1 or parts[0].get_param("name", header="content-disposition") != "profile"
-                or Path(upload_filename(parts[0].get_filename())).suffix.lower() != ".json"):
-            raise ValueError("Selecciona un único perfil JSON.")
-        data = parts[0].get_payload(decode=True)
-        if not data or len(data) > MAX_PROFILE_BYTES:
-            raise ValueError("El perfil JSON debe contener datos y ocupar hasta 1 MB.")
-        if has_embedded_secret(data.decode("utf-8-sig")):
-            raise ValueError("Retira las credenciales del perfil antes de guardarlo.")
-        destination = saved_profile(self.server.config)
-        if destination is None:
-            raise ValueError("Configura una ubicación para guardar el perfil.")
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        with NamedTemporaryFile(dir=destination.parent, prefix=".perfil-", delete=False) as stream:
-            temp = Path(stream.name)
-            stream.write(data)
-        try:
-            load_profile(temp)
-            temp.replace(destination)
-        finally:
-            temp.unlink(missing_ok=True)
-        self.json_reply(HTTPStatus.OK, profile_status(self.server.config))
-
     def error_reply(self, exc):
         problem = str(exc)
         if has_embedded_secret(problem):
@@ -427,14 +383,6 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("La solicitud debe ser un objeto JSON.")
         if self.path == "/api/check":
             self.json_reply(HTTPStatus.OK, gemini_status(self.server, check=True))
-            return
-        if self.path == "/api/profile":
-            if payload != {"reset": True}:
-                raise ValueError("Selecciona un perfil en Configuración.")
-            destination = saved_profile(self.server.config)
-            if destination is not None:
-                destination.unlink(missing_ok=True)
-            self.json_reply(HTTPStatus.OK, profile_status(self.server.config))
             return
         report = self.server.reports.get(payload.get("report_id"))
         if self.path == "/api/chat":
@@ -476,9 +424,6 @@ class Handler(BaseHTTPRequestHandler):
     def analyze(self, message, workdir):
         documents = workdir / "mandatos"
         documents.mkdir()
-        output = workdir / "output"
-        output.mkdir()
-        uploaded_profile = workdir / "perfil_empresa.json"
         filenames = []
         options = {}
         seen_names = set()
@@ -494,6 +439,8 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError("Opciones de análisis inválidas.")
                     options[form_name] = value.decode("ascii").strip()
                 continue
+            if form_name != "documents":
+                continue
             filename = upload_filename(filename)
             if part.get_content_type() == "message/rfc822" and part.is_multipart():
                 # Los navegadores suelen enviar los archivos .eml con este tipo MIME.
@@ -502,37 +449,23 @@ class Handler(BaseHTTPRequestHandler):
                 data = part.get_payload(decode=True)
             if not data:
                 raise ValueError(f"El archivo {filename} está vacío.")
-            if form_name == "profile":
-                if uploaded_profile.exists() or Path(filename).suffix.lower() != ".json" or len(data) > MAX_PROFILE_BYTES:
-                    raise ValueError("Elige un único perfil .json de hasta 1 MB.")
-                uploaded_profile.write_bytes(data)
-            elif form_name == "documents":
-                if not is_mandate_filename(filename):
-                    raise ValueError(f"El archivo {filename} no es un documento de mandato admitido.")
-                key = filename.casefold()
-                if key in seen_names:
-                    raise ValueError(f"Hay más de un archivo llamado {filename}.")
-                if len(filenames) >= MAX_FILES:
-                    raise ValueError("Selecciona hasta 50 documentos por análisis.")
-                seen_names.add(key)
-                filenames.append(filename)
-                (documents / filename).write_bytes(data)
+            if not is_mandate_filename(filename):
+                raise ValueError(f"El archivo {filename} no es un documento de mandato admitido.")
+            key = filename.casefold()
+            if key in seen_names:
+                raise ValueError(f"Hay más de un archivo llamado {filename}.")
+            if len(filenames) >= MAX_FILES:
+                raise ValueError("Selecciona hasta 50 documentos por análisis.")
+            seen_names.add(key)
+            filenames.append(filename)
+            (documents / filename).write_bytes(data)
         if not filenames:
             raise ValueError("Selecciona al menos un documento para analizar.")
-        if not uploaded_profile.is_file():
-            profile, _ = active_profile(self.server.config)
-            try:
-                uploaded_profile.write_bytes(profile.read_bytes())
-                load_profile(uploaded_profile)
-            except (ValueError, OSError):
-                raise ValueError("No hay un perfil de empresa válido. Selecciona un archivo JSON en Configuración.") from None
-
-        records = run_analysis(documents, uploaded_profile, output, mode=options.get("mode", "local"),
-                               allow_external=options.get("allow_external") in {"true", "on", "1"},
-                               dataset=options.get("dataset", "unspecified"))
-        summary = (output / "resumen.md").read_text(encoding="utf-8-sig")
-        sidecar = json.loads((output / "analisis.json").read_text(encoding="utf-8"))
-        return report_payload(records, summary, "Carga desde el navegador", filenames, sidecar)
+        batch = analyze_batch(documents, dashboard_profile(self.server.config), mode=options.get("mode", "local"),
+                              allow_external=options.get("allow_external") in {"true", "on", "1"},
+                              dataset=options.get("dataset", "unspecified"))
+        summary = executive_summary(batch.records, batch.metadata, batch.details)
+        return report_payload(batch.records, summary, "Carga desde el navegador", filenames, batch.sidecar())
 
 
 def main():

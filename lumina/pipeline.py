@@ -13,7 +13,7 @@ from .evidence import EvidenceIndex
 from .facts import EFFECTIVE, ISSUED, NON_REQUIRED, PENALTY, REQUIRED, Passage, compact, passages
 from .gemini import MODES, ExtractionResult, GeminiError, GeminiSession, GeminiSettings
 from .ingest import SourceDocument, load_documents
-from .profile import load_profile
+from .profile import Profile, load_profile
 from .report import report_order
 from .schema import records_digest, validate_records
 from .scope import SCOPE_CUE, country_codes, role_names
@@ -139,19 +139,21 @@ def _details(group: list[SourceDocument], record: dict, extraction: ExtractionRe
     }
 
 
-def analyze_batch(input_path: Path, profile_path: Path, *, skip_paths: tuple[Path, ...] = (),
+def analyze_batch(input_path: Path, profile_path: Path | None, *, skip_paths: tuple[Path, ...] = (),
                   mode: str = "local", allow_external: bool = False, dataset: str = "unspecified",
                   settings: GeminiSettings | None = None) -> Batch:
     if mode not in MODES or dataset not in DATASETS:
         raise ValueError("Selecciona un modo y un origen de datos admitidos.")
     if mode == "gemini" and not allow_external:
         raise GeminiError("consent", "Autoriza el envío de fragmentos para usar el modo Gemini.")
-    profile = load_profile(profile_path)
+    profile = load_profile(profile_path) if profile_path is not None else Profile(None, "", None, None, None, None)
     if has_embedded_secret(profile.company):
         raise ValueError("El nombre del perfil contiene una posible credencial. Corrige el archivo antes de continuar.")
-    sources = load_documents(input_path, skip_paths=(profile_path, *skip_paths))
+    sources = load_documents(input_path, skip_paths=(profile_path, *skip_paths) if profile_path is not None else skip_paths)
     groups = _source_groups(sources)
     notices = []
+    if profile_path is None:
+        notices.append("Se analizaron los documentos con alcance y fecha de referencia por confirmar.")
     session = None
     configuration = settings
     if mode != "local" and allow_external:
@@ -165,7 +167,7 @@ def analyze_batch(input_path: Path, profile_path: Path, *, skip_paths: tuple[Pat
     elif mode == "auto":
         notices.append("Se usó el motor local. El envío a Gemini requiere autorización de la corrida.")
 
-    key = sha256(profile_path.read_bytes()).hexdigest() if session else ""
+    key = sha256(profile_path.read_bytes()).hexdigest() if session and profile_path is not None else ""
     entries = []
     try:
         for group in groups:
@@ -189,7 +191,7 @@ def analyze_batch(input_path: Path, profile_path: Path, *, skip_paths: tuple[Pat
             session.close()
     entries.sort(key=lambda pair: report_order(pair[0]))
     records = [record for record, _ in entries]
-    validate_records(records)
+    validate_records(records, without_reference=profile_path is None)
     details = [detail for _, detail in entries]
     modes = {detail["mode"] for detail in details}
     if any(detail["unreadable_pages"] for detail in details):
@@ -197,7 +199,7 @@ def analyze_batch(input_path: Path, profile_path: Path, *, skip_paths: tuple[Pat
     if len(groups) < len(sources):
         notices.append(f"Se consolidaron {len(sources) - len(groups)} duplicados de texto y se conservaron sus referencias.")
     metadata = {
-        "company": profile.company, "reference_date": profile.reference_date.isoformat(),
+        "company": profile.company, "reference_date": profile.reference_date.isoformat() if profile.reference_date else None,
         "mode": next(iter(modes)) if len(modes) == 1 else "mixed", "requested_mode": mode,
         "dataset": dataset, "source": safe_filename(input_path.name), "source_count": len(sources),
         "warnings": notices, "model": configuration.model if configuration and session else None,
