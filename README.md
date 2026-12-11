@@ -1,75 +1,100 @@
 # Lumina Mandate Intelligence
 
-Herramienta local para la **Pista A de Acquiring & Schemes**. Lee avisos de Visa y Mastercard, contrasta su alcance con un perfil de empresa y genera un dictamen con prioridad, citas y preguntas para revisión.
+Analiza avisos de Visa y Mastercard para la **Pista A de Acquiring & Schemes**. Compara el alcance con un perfil de empresa, calcula la alerta y entrega citas, preguntas y un plan de acción propuesto.
 
-`output/` contiene una corrida reproducible de seis casos sintéticos de demostración. El PDF de instrucciones menciona seis archivos oficiales, un perfil y un ejemplo de salida. Esos archivos no estaban incluidos con el PDF ni estaban disponibles en el entorno. La [mini-evaluación](docs/EVALUACION_DEMO.md) separa la demostración de la prueba con el conjunto oficial. También se comprobaron [documentos públicos de Visa](docs/FUENTES_PUBLICAS.md).
+`output/` contiene seis **casos sintéticos de demostración**. El paquete con los mandatos ficticios, el perfil y el ejemplo JSON del evaluador no estaba disponible. Las pruebas sobre documentos públicos de Visa se registran aparte. [Mini-evaluación](docs/EVALUACION_DEMO.md) · [Fuentes públicas](docs/FUENTES_PUBLICAS.md)
 
-## Instalación
+## Instalación y ejecución
 
-Requiere Python 3.10 o posterior. Se probó en Windows con Python 3.14.11. Desde la carpeta que contiene `run.py`, en PowerShell:
+Requiere **Python 3.11 o posterior**. Se verificó con Python 3.14.11 en Windows. Ejecuta los comandos desde la carpeta con `run.py`.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
 ```
 
-Si `python` abre Microsoft Store, usa la ruta de tu instalación de Python para crear el entorno. En macOS o Linux, el ejecutable del entorno virtual suele estar en `.venv/bin/python`. Una vez instalada la dependencia de PDF, el análisis funciona sin conexión, cuentas ni claves de API.
+Si el alias `python` abre Microsoft Store, usa el ejecutable de tu instalación de Python para crear el entorno. En macOS o Linux el ejecutable del entorno queda en `.venv/bin/python`.
 
-## Reproducir la demostración
+**Interfaz obligatoria**
+
+```bash
+python run.py --input <ruta> --profile <perfil> --output output/
+```
+
+La ruta de entrada puede ser un archivo o una carpeta de mandatos. El perfil JSON UTF-8 necesita `reference_date` en formato `YYYY-MM-DD`. Declara los roles, marcas, países y sistemas disponibles en `roles`, `brands`, `countries` y `systems`. Los campos omitidos se tratan como desconocidos y una lista vacía expresa un alcance vacío. La configuración que figura para una marca prevalece sobre los valores globales de esa dimensión. [Perfil de demostración](examples/perfil_demostracion.json)
 
 ```powershell
-.\.venv\Scripts\python.exe run.py --input examples/mandatos --profile examples/perfil_demostracion.json --output output
+.\.venv\Scripts\python.exe run.py --input examples/mandatos --profile examples/perfil_demostracion.json --output output --dataset synthetic --export
+.\.venv\Scripts\python.exe run.py --input examples/mandatos_nuevos --profile examples/perfil_demostracion.json --output output_local/nuevo --dataset synthetic
 ```
 
-`mandatos.json` es la lista con los 18 campos del enunciado. `resumen.md` presenta la acción sugerida para cada mandato y ordena el lote de mayor a menor criticidad. Entre resultados de igual prioridad aparece primero la vigencia más cercana, incluidas las fechas vencidas.
+| Archivo | Contenido |
+| --- | --- |
+| `mandatos.json` | Lista de mandatos con los 18 campos exactos del enunciado. |
+| `resumen.md` | Vista ejecutiva por criticidad y proximidad de vigencia. |
+| `analisis.json` | Modo real, origen, síntesis por archivo, citas con localizador y responsables propuestos. |
+| `mandatos.xlsx` | Seis hojas con indicadores, filtros, plan, preguntas y evidencia. Se genera con `--export`. |
+| `informe_ejecutivo.docx` | Informe para Dirección de Lumina Pay con prioridades, riesgos, plan y anexos. Se genera con `--export`. |
 
-## Evaluar un lote nuevo
+`--dataset` permite declarar `synthetic`, `public`, `official` o `unspecified`. Para datos distintos de la demostración, usa `output_local/` como destino. Git excluye esa carpeta y las entradas de `data/`.
 
-La interfaz del enunciado es `python run.py --input <ruta> --profile <perfil> --output <carpeta>`. Los argumentos permiten usar un documento individual o una carpeta y cambiar el perfil en cada corrida. Este comando puede ejecutarse ahora para probar archivos distintos de los de la demostración:
+## Gemini y procesamiento local
+
+El modo predeterminado es `local`, funciona sin clave y no realiza llamadas externas. La extracción semántica usa el SDK oficial `google-genai`. Los esquemas Pydantic y la comprobación de las citas anteceden al cálculo de Python. Los modos reales se muestran en el panel, la salida CLI y `analisis.json`.
 
 ```powershell
-.\.venv\Scripts\python.exe run.py --input examples/mandatos_nuevos --profile examples/perfil_demostracion.json --output output_nuevo
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Para la evaluación, sustituye `--input` y `--profile` por las rutas suministradas y selecciona una carpeta de salida. Usa comillas si una ruta tiene espacios. Se admiten `.txt`, `.md`, `.markdown`, `.pdf` con capa de texto, `.docx`, `.eml` con cuerpo de texto plano y `.json` con un campo textual. Cada archivo debe corresponder a un aviso. Los documentos de referencia extensos se revisan por sección. Los PDF digitalizados requieren OCR previo.
+Completa `GEMINI_API_KEY` en `.env` con una clave de tu proyecto y selecciona `GEMINI_MODEL` si necesitas otro modelo con generación estructurada. La configuración de ejemplo usa `gemini-3.5-flash-lite`. El proceso lee `.env` en el servidor. Las variables de entorno explícitas tienen prioridad.
 
-El perfil es un objeto JSON UTF-8. `reference_date` en formato `YYYY-MM-DD` es obligatorio. `brands`, `roles`, `countries` y `systems` declaran el alcance. Un valor omitido se considera desconocido. Una lista vacía declara que no hay elementos de ese tipo. El [perfil de demostración](examples/perfil_demostracion.json) muestra el formato y un alcance por marca. Para reproducir el resultado del evaluador usa exactamente su `reference_date`.
+```powershell
+.\.venv\Scripts\python.exe run.py --check-gemini
+.\.venv\Scripts\python.exe run.py --input examples/mandatos --profile examples/perfil_demostracion.json --output output_local/gemini --mode gemini --allow-external --dataset synthetic --export
+.\.venv\Scripts\python.exe run.py --input examples/mandatos_nuevos --profile examples/perfil_demostracion.json --output output_local/auto --mode auto --allow-external --dataset synthetic
+```
 
-## Panel y exportación a Excel
+- `--check-gemini` verifica acceso a los metadatos del modelo y no envía documentos. La generación se comprueba con una corrida autorizada.
+- `--mode gemini` informa errores de configuración, respuesta o servicio. Los documentos detectados como sensibles se conservan en local. `--mode auto` aplica la alternativa local ante errores controlados y registra la incidencia. Ambos necesitan `--allow-external` para enviar fragmentos.
+- La configuración inicial permite 18 intentos por operación, hasta tres fragmentos priorizados por documento, 30 segundos por intento y un reintento elegible. Ajusta `GEMINI_MAX_CALLS`, `GEMINI_CHUNKS_PER_DOCUMENT`, `GEMINI_TIMEOUT_SECONDS` y `GEMINI_RETRIES` en `.env`. Una recuperación de caché no consume llamadas. La caché excluida de Git se invalida con cambios de fuente, perfil, modelo, esquema y prompt.
+- Gemini recibe fragmentos de hasta 10.000 caracteres de texto documental. Las páginas conservan sus números. El motor local examina el texto extraíble del archivo completo y consolida duplicados de texto conservando sus fuentes.
+
+La instalación y la integración se verificaron con mocks del SDK. La prueba real queda a cargo de quien configure la clave. Antes de autorizar el envío, verifica la clasificación del lote y las condiciones de tratamiento y costo de tu plan. [Salida estructurada](https://ai.google.dev/gemini-api/docs/structured-output) · [Modelos](https://ai.google.dev/gemini-api/docs/models) · [Precios](https://ai.google.dev/gemini-api/docs/pricing) · [Condiciones](https://ai.google.dev/gemini-api/terms)
+
+## Panel y consultas
 
 ```powershell
 .\.venv\Scripts\python.exe web.py --output output --profile examples/perfil_demostracion.json
 ```
 
-Abre `http://127.0.0.1:8765`. Puedes consultar la corrida de la terminal, filtrar por alerta, buscar por título, ID o marca y abrir el detalle con las citas. También puedes subir documentos nuevos con otro perfil. Cada carga usa una carpeta temporal y ofrece descargas en JSON, Markdown y Excel `.xlsx`. El panel escucha solo en este computador. La pantalla de carga admite hasta 50 documentos por análisis. `Ctrl+C` detiene el servidor.
+Abre `http://127.0.0.1:8765`. Desde **Inicio** carga el lote o consulta la corrida de terminal. **Explorar** ofrece búsqueda bilingüe, filtros combinables y selección de columnas. **Alertas**, **Áreas** y **Evidencias** muestran prioridades, acciones propuestas y referencias. **Consultas** funciona localmente sobre los datos del lote y puede usar Gemini con autorización. **Reportes** descarga el lote completo o el resultado filtrado. **Configuración** comprueba el acceso al modelo sin exponer la clave. Las cargas toman hasta 50 archivos y 96 MB en total, se procesan en una carpeta temporal y se consultan desde memoria durante la sesión del servidor. [Capturas verificadas](docs/EVIDENCIAS.md)
 
-## Reglas de decisión
+## Reglas de negocio
 
-| Resultado | Regla |
+| Alerta | Condición |
 | --- | --- |
-| `CRITICAL` | Obligatorio, alcance confirmado y 14 días o menos, incluida la vigencia ya iniciada. |
-| `HIGH` | Obligatorio, alcance confirmado y entre 15 y 60 días. |
-| `MEDIUM` | Obligatorio a más de 60 días. También funciona como prioridad de revisión para alcance, fecha u obligatoriedad por confirmar. |
-| `LOW` | Recomendación explícita en el alcance de la empresa. |
-| `INFO` | Fuera del alcance confirmado, aunque el aviso sea obligatorio y cercano. |
+| `CRITICAL` | Obligatorio y aplica. Vigente o entrada en vigor dentro de 14 días naturales. |
+| `HIGH` | Obligatorio y aplica. Entre 15 y 60 días. |
+| `MEDIUM` | Obligatorio y a más de 60 días. También prioridad de revisión si falta confirmar alcance, fecha u obligatoriedad. |
+| `LOW` | Recomendación u opción expresa dentro del alcance. |
+| `INFO` | Alcance explícitamente ajeno a la operación, aunque el plazo sea cercano. |
 
-Los días son naturales y se calculan como `effective_date - reference_date`. Si el texto indica más de una fecha de cumplimiento, se conservan las citas, se registra la discrepancia y se usa la más temprana. En fechas como `04/05/2027`, se pide aclaración si ambas interpretaciones son posibles.
+Se resta `reference_date` de la vigencia, incluyendo valores negativos. Para un alcance `partial` se prioriza la parte coincidente. Un `pending` requiere aclaración antes de escalar. Ante dos vigencias distintas se usa la más temprana y se conservan ambas citas. Se distinguen publicación, fases de prueba y umbrales operativos de la vigencia y la multa. Solo se registra un importe de penalización explícito. El booleano `is_mandated: false` también representa la obligación desconocida y en ese caso se añade la pregunta correspondiente.
 
-La coincidencia de marca, rol y mercados se evalúa con los valores declarados. Si solo coincide una parte del alcance operativo, `partial` prioriza la parte coincidente. Si el aviso supedita el alcance a una plataforma, se contrasta también ese requisito. Los nombres de sistemas se reportan a partir del documento. Sin un importe monetario expreso asociado a una penalización, `penalty.stated` queda en `false`. Una obligatoriedad sin confirmar se representa con `is_mandated: false` y su pregunta abierta porque el contrato exige un booleano.
+## Arquitectura, seguridad y límites
 
-## Trazabilidad y límites
+`ingest` y `profile` leen la fuente y el perfil. `gemini` selecciona fragmentos y valida respuestas estructuradas cuando se habilita. `pipeline`, `facts`, `scope` y `analyze` contrastan cláusulas con el original y calculan el dictamen. `schema` comprueba los 18 campos y `evidence` localiza citas textuales de hasta 25 palabras. `actions`, `report`, `excel` y `word` producen salidas; `web.py` sirve el panel en loopback.
 
-- `lumina/ingest.py` y `lumina/profile.py` leen y validan entradas. `lumina/facts.py` y `lumina/scope.py` extraen hechos y cruzan el alcance. `lumina/analyze.py` aplica la política, y `lumina/report.py` escribe ambas salidas.
-- Las citas contienen hasta 25 palabras del documento, con espacios normalizados. El texto español usa reglas de lenguaje y categorías de acción. Las cláusulas densas y los cambios sin una traducción reconocida se remiten a su cita.
-- Los campos se extraen con reglas reproducibles para etiquetas y ciertos patrones narrativos en inglés y español. El alcance condicionado por umbrales, excepciones complejas, cruces por fase y vocabulario distinto al reconocido requiere revisión humana. Los PDF con tablas complejas o páginas mixtas pueden necesitar extracción o transcripción por sección.
-- Los documentos se leen como datos. El motor no ejecuta su contenido y descarta patrones de instrucciones dirigidas al analizador. El procesamiento local tiene costo cero de API. En la interfaz, la entrada se muestra como texto y la hoja de cálculo guarda valores como texto o números.
-- La herramienta apoya la revisión de Schemes, Tecnología y Finanzas-Pricing. La decisión operativa necesita revisión del documento vigente y del perfil aplicable. En esta prueba se usaron archivos sintéticos y fuentes públicas. Para una corrida de la entrevista, guarda la salida en `output_local/`, que está excluida por `.gitignore`.
-- Se implementaron el panel, la exportación Excel y el lector de PDF con texto. El chat por mandato y el OCR automático quedan fuera de esta versión.
+Se admiten PDF con capa de texto, TXT, Markdown, DOCX, EML de texto plano y JSON con un campo textual. Los PDF sin texto utilizable requieren OCR previo. En PDF mixtos se informan páginas que requieren revisión. Los manuales con múltiples reglas se evalúan por cambio o sección. El motor local admite patrones comunes de inglés y español. Las condiciones complejas y la síntesis Gemini requieren contraste con la cita y la sección pertinente.
 
-## Verificar
+Los documentos son entradas no confiables. Se filtran patrones de instrucciones y credenciales, se excluyen del envío externo las fuentes marcadas como sensibles, y el panel valida origen, tipos y nombres de archivo. El navegador renderiza texto y Excel guarda los valores textuales sin fórmulas de entrada. La recuperación textual ayuda a encontrar evidencia, y las síntesis asistidas conservan marca de revisión semántica. El plan propone áreas y acciones sin presuponer la estructura de la empresa.
+
+## Verificación reproducible
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+node --test tests/test_web_search.cjs
 ```
 
-Consulta la [mini-evaluación](docs/EVALUACION_DEMO.md), la [documentación de capturas](docs/EVIDENCIAS.md) y el [registro del uso de IA](PROMPTS.md). Las expectativas de la mini-evaluación se definieron sobre los casos de prueba y no equivalen al puntaje del evaluador.
+Node.js se usa únicamente para probar la búsqueda JavaScript. La verificación abarca el esquema, los nuevos formatos, la priorización, los PDF, las citas, las protecciones y los endpoints de exportación y consulta. Los ejemplos comparan resultados con expectativas manuales documentadas. [Mini-evaluación](docs/EVALUACION_DEMO.md) · [Registro de IA](PROMPTS.md)

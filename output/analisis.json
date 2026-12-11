@@ -1,0 +1,1379 @@
+{
+  "metadata": {
+    "company": "Lumina Pay (perfil de demostración)",
+    "reference_date": "2026-12-10",
+    "mode": "local",
+    "requested_mode": "local",
+    "dataset": "synthetic",
+    "source": "mandatos",
+    "source_count": 6,
+    "warnings": [],
+    "model": null,
+    "calls": 0,
+    "cache_hits": 0,
+    "records_sha256": "e70b7088db928bc35f5048d7995e06da6331ee5117f0460a549caa505a1760fb"
+  },
+  "details": [
+    {
+      "mandate_id": "DEMO-VIS-01",
+      "file": "01_referencia_autorizacion.md",
+      "sources": [
+        "01_referencia_autorizacion.md"
+      ],
+      "pages": null,
+      "unreadable_pages": [],
+      "summary": "El mandato pide incorporar elementos de campos y referencias y autorización de pagos. Revisar la cláusula citada.",
+      "mode": "local",
+      "evidence": [
+        {
+          "claim": "brand",
+          "quote": "Brand: Visa",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "mandate_id",
+          "quote": "Mandate ID: DEMO-VIS-01",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "title",
+          "quote": "Acquirer reference field in authorization messages",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "audience",
+          "quote": "Audience: Acquirers",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "countries_in_footprint",
+          "quote": "Countries: Colombia",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Authorization Switch",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "systems_impacted",
+          "quote": "Acquirers must include the new acquirer reference in authorization messages for the stated scope.",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2026-12-20",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "is_mandated",
+          "quote": "Mandatory: true",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "penalty",
+          "quote": "Penalty: USD 250 per noncompliant batch.",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must include the new acquirer reference in authorization messages for the stated scope.",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        }
+      ],
+      "warnings": [],
+      "cloud_allowed": true
+    },
+    {
+      "mandate_id": "DEMO-MC-02",
+      "file": "02_fechas_contradictorias.md",
+      "sources": [
+        "02_fechas_contradictorias.md"
+      ],
+      "pages": null,
+      "unreadable_pages": [],
+      "summary": "El mandato pide generar elementos de disputas y contracargos. Revisar la cláusula citada.",
+      "mode": "local",
+      "evidence": [
+        {
+          "claim": "brand",
+          "quote": "Brand: Mastercard",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "mandate_id",
+          "quote": "Mandate ID: DEMO-MC-02",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "title",
+          "quote": "Dispute evidence receipt",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "audience",
+          "quote": "Audience: Acquirers",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "countries_in_footprint",
+          "quote": "Countries: Colombia, Mexico",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Disputes Portal",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "systems_impacted",
+          "quote": "Acquirers must generate an acknowledgment whenever they receive dispute evidence.",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-01-19",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-01-29",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Deployment appendix",
+          "review": false
+        },
+        {
+          "claim": "is_mandated",
+          "quote": "Mandatory: true",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must generate an acknowledgment whenever they receive dispute evidence.",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        }
+      ],
+      "warnings": [],
+      "cloud_allowed": true
+    },
+    {
+      "mandate_id": "DEMO-MC-03",
+      "file": "03_terminales_colombia.md",
+      "sources": [
+        "03_terminales_colombia.md"
+      ],
+      "pages": null,
+      "unreadable_pages": [],
+      "summary": "El mandato pide reportar elementos de archivos y reportes y conciliación. Revisar la cláusula citada.",
+      "mode": "local",
+      "evidence": [
+        {
+          "claim": "brand",
+          "quote": "Brand: Mastercard",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "mandate_id",
+          "quote": "Mandate ID: DEMO-MC-03",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "title",
+          "quote": "Terminal reconciliation export",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "audience",
+          "quote": "Audience: Acquirers",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "countries_in_footprint",
+          "quote": "Countries: Colombia",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Terminal Gateway",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-02-20",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "is_mandated",
+          "quote": "Mandatory: true",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "penalty",
+          "quote": "Penalty: Amount to be announced separately.",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must submit a daily terminal reconciliation export for Colombia.",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        }
+      ],
+      "warnings": [],
+      "cloud_allowed": true
+    },
+    {
+      "mandate_id": "DEMO-MC-06",
+      "file": "06_mercados_por_confirmar.md",
+      "sources": [
+        "06_mercados_por_confirmar.md"
+      ],
+      "pages": null,
+      "unreadable_pages": [],
+      "summary": "Cláusula que requiere revisión: «Acquirers must retain the updated dispute log for the markets listed in a forthcoming annex.»",
+      "mode": "local",
+      "evidence": [
+        {
+          "claim": "brand",
+          "quote": "Brand: Mastercard",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "mandate_id",
+          "quote": "Mandate ID: DEMO-MC-06",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "title",
+          "quote": "Dispute log retention",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "audience",
+          "quote": "Audience: Acquirers",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Disputes Portal",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "systems_impacted",
+          "quote": "Acquirers must retain the updated dispute log for the markets listed in a forthcoming annex.",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-03-15",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "is_mandated",
+          "quote": "Mandatory: true",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must retain the updated dispute log for the markets listed in a forthcoming annex.",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        }
+      ],
+      "warnings": [
+        "Se restringió el envío externo debido a una marca de sensibilidad, una posible credencial o instrucciones incrustadas."
+      ],
+      "cloud_allowed": false
+    },
+    {
+      "mandate_id": "DEMO-VIS-04",
+      "file": "04_revision_fraude.md",
+      "sources": [
+        "04_revision_fraude.md"
+      ],
+      "pages": null,
+      "unreadable_pages": [],
+      "summary": "El aviso recomienda incorporar elementos de monitoreo de fraude. Revisar la cláusula citada.",
+      "mode": "local",
+      "evidence": [
+        {
+          "claim": "brand",
+          "quote": "Brand: Visa",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "mandate_id",
+          "quote": "Mandate ID: DEMO-VIS-04",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "title",
+          "quote": "Fraud monitoring peer review",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "audience",
+          "quote": "Audience: Acquirers",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "countries_in_footprint",
+          "quote": "Countries: Colombia",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Fraud Monitoring",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-01-05",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "is_mandated",
+          "quote": "Mandatory: false",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "optional_action",
+          "quote": "Acquirers may choose to add a weekly peer review to their fraud monitoring procedure.",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        }
+      ],
+      "warnings": [],
+      "cloud_allowed": true
+    },
+    {
+      "mandate_id": "DEMO-MC-05",
+      "file": "05_alcance_emisor.md",
+      "sources": [
+        "05_alcance_emisor.md"
+      ],
+      "pages": null,
+      "unreadable_pages": [],
+      "summary": "Los roles explícitos del mandato no coinciden con los roles del perfil.",
+      "mode": "local",
+      "evidence": [
+        {
+          "claim": "brand",
+          "quote": "Brand: Mastercard",
+          "file": "05_alcance_emisor.md",
+          "page": null,
+          "section": "Statement opt-in confirmation",
+          "review": false
+        },
+        {
+          "claim": "mandate_id",
+          "quote": "Mandate ID: DEMO-MC-05",
+          "file": "05_alcance_emisor.md",
+          "page": null,
+          "section": "Statement opt-in confirmation",
+          "review": false
+        },
+        {
+          "claim": "title",
+          "quote": "Statement opt-in confirmation",
+          "file": "05_alcance_emisor.md",
+          "page": null,
+          "section": "Statement opt-in confirmation",
+          "review": false
+        },
+        {
+          "claim": "audience",
+          "quote": "Audience: Issuers",
+          "file": "05_alcance_emisor.md",
+          "page": null,
+          "section": "Statement opt-in confirmation",
+          "review": false
+        },
+        {
+          "claim": "countries_in_footprint",
+          "quote": "Countries: Colombia",
+          "file": "05_alcance_emisor.md",
+          "page": null,
+          "section": "Statement opt-in confirmation",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2026-12-12",
+          "file": "05_alcance_emisor.md",
+          "page": null,
+          "section": "Statement opt-in confirmation",
+          "review": false
+        },
+        {
+          "claim": "is_mandated",
+          "quote": "Mandatory: true",
+          "file": "05_alcance_emisor.md",
+          "page": null,
+          "section": "Statement opt-in confirmation",
+          "review": false
+        },
+        {
+          "claim": "required_action",
+          "quote": "Issuers must record customer consent for the new statement preference.",
+          "file": "05_alcance_emisor.md",
+          "page": null,
+          "section": "Statement opt-in confirmation",
+          "review": false
+        }
+      ],
+      "warnings": [],
+      "cloud_allowed": true
+    }
+  ],
+  "actions": [
+    {
+      "record_index": 0,
+      "mandate_id": "DEMO-VIS-01",
+      "mandate_title": "Acquirer reference field in authorization messages",
+      "action": "Asignar responsable y revisar el plan de cumplimiento para el alcance coincidente.",
+      "owner": "Schemes",
+      "support": [
+        "Tecnología",
+        "Dirección"
+      ],
+      "priority": "CRITICAL",
+      "date": "2026-12-20",
+      "reason": "La acción requiere la interpretación y coordinación del cambio con la marca. La obligación entra en vigor en 10 días.",
+      "evidence": [
+        {
+          "claim": "audience",
+          "quote": "Audience: Acquirers",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "countries_in_footprint",
+          "quote": "Countries: Colombia",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2026-12-20",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        }
+      ],
+      "pending": []
+    },
+    {
+      "record_index": 0,
+      "mandate_id": "DEMO-VIS-01",
+      "mandate_title": "Acquirer reference field in authorization messages",
+      "action": "El mandato pide incorporar elementos de campos y referencias y autorización de pagos. Revisar la cláusula citada.",
+      "owner": "Tecnología",
+      "support": [
+        "Dirección"
+      ],
+      "priority": "CRITICAL",
+      "date": "2026-12-20",
+      "reason": "La acción requiere la revisión de sistemas, interfaces y pruebas. La obligación entra en vigor en 10 días.",
+      "evidence": [
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Authorization Switch",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must include the new acquirer reference in authorization messages for the stated scope.",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2026-12-20",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        }
+      ],
+      "pending": []
+    },
+    {
+      "record_index": 0,
+      "mandate_id": "DEMO-VIS-01",
+      "mandate_title": "Acquirer reference field in authorization messages",
+      "action": "Validar con Tecnología qué cambios y pruebas requieren los sistemas citados.",
+      "owner": "Tecnología",
+      "support": [
+        "Dirección"
+      ],
+      "priority": "CRITICAL",
+      "date": "2026-12-20",
+      "reason": "La acción requiere la revisión de sistemas, interfaces y pruebas. La obligación entra en vigor en 10 días.",
+      "evidence": [
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Authorization Switch",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must include the new acquirer reference in authorization messages for the stated scope.",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2026-12-20",
+          "file": "01_referencia_autorizacion.md",
+          "page": null,
+          "section": "Acquirer reference field in authorization messages",
+          "review": false
+        }
+      ],
+      "pending": []
+    },
+    {
+      "record_index": 1,
+      "mandate_id": "DEMO-MC-02",
+      "mandate_title": "Dispute evidence receipt",
+      "action": "El mandato pide generar elementos de disputas y contracargos. Revisar la cláusula citada.",
+      "owner": "Operaciones",
+      "support": [],
+      "priority": "HIGH",
+      "date": "2027-01-19",
+      "reason": "La acción requiere la ejecución y verificación del proceso operativo. La obligación entra en vigor en 40 días.",
+      "evidence": [
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must generate an acknowledgment whenever they receive dispute evidence.",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Disputes Portal",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "countries_in_footprint",
+          "quote": "Countries: Colombia, Mexico",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        }
+      ],
+      "pending": []
+    },
+    {
+      "record_index": 1,
+      "mandate_id": "DEMO-MC-02",
+      "mandate_title": "Dispute evidence receipt",
+      "action": "Asignar responsable y revisar el plan de cumplimiento para el alcance coincidente.",
+      "owner": "Schemes",
+      "support": [
+        "Tecnología"
+      ],
+      "priority": "HIGH",
+      "date": "2027-01-19",
+      "reason": "La acción requiere la interpretación y coordinación del cambio con la marca. La obligación entra en vigor en 40 días.",
+      "evidence": [
+        {
+          "claim": "audience",
+          "quote": "Audience: Acquirers",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "countries_in_footprint",
+          "quote": "Countries: Colombia, Mexico",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-01-19",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        }
+      ],
+      "pending": [
+        {
+          "question": "¿Cuál fecha corresponde al alcance de la empresa y cuál versión del documento prevalece?",
+          "ask_to": "Schemes"
+        }
+      ]
+    },
+    {
+      "record_index": 1,
+      "mandate_id": "DEMO-MC-02",
+      "mandate_title": "Dispute evidence receipt",
+      "action": "Validar con Tecnología qué cambios y pruebas requieren los sistemas citados.",
+      "owner": "Tecnología",
+      "support": [],
+      "priority": "HIGH",
+      "date": "2027-01-19",
+      "reason": "La acción requiere la revisión de sistemas, interfaces y pruebas. La obligación entra en vigor en 40 días.",
+      "evidence": [
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Disputes Portal",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must generate an acknowledgment whenever they receive dispute evidence.",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-01-19",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        }
+      ],
+      "pending": []
+    },
+    {
+      "record_index": 1,
+      "mandate_id": "DEMO-MC-02",
+      "mandate_title": "Dispute evidence receipt",
+      "action": "Consultar a Finanzas-Pricing la exposición económica y su fundamento documental.",
+      "owner": "Finanzas-Pricing",
+      "support": [],
+      "priority": "HIGH",
+      "date": "2027-01-19",
+      "reason": "La acción requiere la validación de importes, tarifas o exposición económica. La obligación entra en vigor en 40 días.",
+      "evidence": [
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must generate an acknowledgment whenever they receive dispute evidence.",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-01-19",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Dispute evidence receipt",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-01-29",
+          "file": "02_fechas_contradictorias.md",
+          "page": null,
+          "section": "Deployment appendix",
+          "review": false
+        }
+      ],
+      "pending": [
+        {
+          "question": "¿Existe una penalización monetaria y cuál es el importe documentado?",
+          "ask_to": "Finanzas-Pricing"
+        }
+      ]
+    },
+    {
+      "record_index": 2,
+      "mandate_id": "DEMO-MC-03",
+      "mandate_title": "Terminal reconciliation export",
+      "action": "El mandato pide reportar elementos de archivos y reportes y conciliación. Revisar la cláusula citada.",
+      "owner": "Operaciones",
+      "support": [
+        "Schemes"
+      ],
+      "priority": "MEDIUM",
+      "date": "2027-02-20",
+      "reason": "La acción requiere la ejecución y verificación del proceso operativo. En los roles o mercados coincidentes, la obligación entra en vigor en 72 días.",
+      "evidence": [
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must submit a daily terminal reconciliation export for Colombia.",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Terminal Gateway",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "countries_in_footprint",
+          "quote": "Countries: Colombia",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        }
+      ],
+      "pending": []
+    },
+    {
+      "record_index": 2,
+      "mandate_id": "DEMO-MC-03",
+      "mandate_title": "Terminal reconciliation export",
+      "action": "Revisar el mandato con Schemes y registrar las fechas e hitos confirmados.",
+      "owner": "Schemes",
+      "support": [
+        "Tecnología"
+      ],
+      "priority": "MEDIUM",
+      "date": "2027-02-20",
+      "reason": "La acción requiere la interpretación y coordinación del cambio con la marca. En los roles o mercados coincidentes, la obligación entra en vigor en 72 días.",
+      "evidence": [
+        {
+          "claim": "audience",
+          "quote": "Audience: Acquirers",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "countries_in_footprint",
+          "quote": "Countries: Colombia",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-02-20",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        }
+      ],
+      "pending": []
+    },
+    {
+      "record_index": 2,
+      "mandate_id": "DEMO-MC-03",
+      "mandate_title": "Terminal reconciliation export",
+      "action": "Validar con Tecnología qué cambios y pruebas requieren los sistemas citados.",
+      "owner": "Tecnología",
+      "support": [
+        "Schemes"
+      ],
+      "priority": "MEDIUM",
+      "date": "2027-02-20",
+      "reason": "La acción requiere la revisión de sistemas, interfaces y pruebas. En los roles o mercados coincidentes, la obligación entra en vigor en 72 días.",
+      "evidence": [
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Terminal Gateway",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must submit a daily terminal reconciliation export for Colombia.",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-02-20",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        }
+      ],
+      "pending": []
+    },
+    {
+      "record_index": 2,
+      "mandate_id": "DEMO-MC-03",
+      "mandate_title": "Terminal reconciliation export",
+      "action": "Consultar a Finanzas-Pricing la exposición económica y su fundamento documental.",
+      "owner": "Finanzas-Pricing",
+      "support": [
+        "Schemes"
+      ],
+      "priority": "MEDIUM",
+      "date": "2027-02-20",
+      "reason": "La acción requiere la validación de importes, tarifas o exposición económica. En los roles o mercados coincidentes, la obligación entra en vigor en 72 días.",
+      "evidence": [
+        {
+          "claim": "penalty",
+          "quote": "Penalty: Amount to be announced separately.",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must submit a daily terminal reconciliation export for Colombia.",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-02-20",
+          "file": "03_terminales_colombia.md",
+          "page": null,
+          "section": "Terminal reconciliation export",
+          "review": false
+        }
+      ],
+      "pending": [
+        {
+          "question": "¿Existe una penalización monetaria y cuál es el importe documentado?",
+          "ask_to": "Finanzas-Pricing"
+        }
+      ]
+    },
+    {
+      "record_index": 3,
+      "mandate_id": "DEMO-MC-06",
+      "mandate_title": "Dispute log retention",
+      "action": "Pedir a Schemes que confirme el alcance con la versión vigente del documento.",
+      "owner": "Schemes",
+      "support": [
+        "Tecnología"
+      ],
+      "priority": "MEDIUM",
+      "date": "2027-03-15",
+      "reason": "La acción requiere la interpretación y coordinación del cambio con la marca. Se debe confirmar el alcance antes de escalar por vencimiento.",
+      "evidence": [
+        {
+          "claim": "audience",
+          "quote": "Audience: Acquirers",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-03-15",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "is_mandated",
+          "quote": "Mandatory: true",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        }
+      ],
+      "pending": [
+        {
+          "question": "¿En qué mercados aplica el mandato y en cuáles opera la empresa para esta marca?",
+          "ask_to": "Schemes"
+        }
+      ]
+    },
+    {
+      "record_index": 3,
+      "mandate_id": "DEMO-MC-06",
+      "mandate_title": "Dispute log retention",
+      "action": "Validar con Tecnología qué cambios y pruebas requieren los sistemas citados.",
+      "owner": "Tecnología",
+      "support": [
+        "Schemes"
+      ],
+      "priority": "MEDIUM",
+      "date": "2027-03-15",
+      "reason": "La acción requiere la revisión de sistemas, interfaces y pruebas. Se debe confirmar el alcance antes de escalar por vencimiento.",
+      "evidence": [
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Disputes Portal",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must retain the updated dispute log for the markets listed in a forthcoming annex.",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-03-15",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        }
+      ],
+      "pending": [
+        {
+          "question": "¿En qué mercados aplica el mandato y en cuáles opera la empresa para esta marca?",
+          "ask_to": "Schemes"
+        }
+      ]
+    },
+    {
+      "record_index": 3,
+      "mandate_id": "DEMO-MC-06",
+      "mandate_title": "Dispute log retention",
+      "action": "Consultar a Finanzas-Pricing la exposición económica y su fundamento documental.",
+      "owner": "Finanzas-Pricing",
+      "support": [
+        "Schemes"
+      ],
+      "priority": "MEDIUM",
+      "date": "2027-03-15",
+      "reason": "La acción requiere la validación de importes, tarifas o exposición económica. Se debe confirmar el alcance antes de escalar por vencimiento.",
+      "evidence": [
+        {
+          "claim": "required_action",
+          "quote": "Acquirers must retain the updated dispute log for the markets listed in a forthcoming annex.",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-03-15",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        }
+      ],
+      "pending": [
+        {
+          "question": "¿En qué mercados aplica el mandato y en cuáles opera la empresa para esta marca?",
+          "ask_to": "Schemes"
+        },
+        {
+          "question": "¿Existe una penalización monetaria y cuál es el importe documentado?",
+          "ask_to": "Finanzas-Pricing"
+        }
+      ]
+    },
+    {
+      "record_index": 3,
+      "mandate_id": "DEMO-MC-06",
+      "mandate_title": "Dispute log retention",
+      "action": "Resolver las preguntas abiertas asignadas a esta área.",
+      "owner": "SecOps",
+      "support": [
+        "Schemes"
+      ],
+      "priority": "MEDIUM",
+      "date": "2027-03-15",
+      "reason": "La acción requiere la revisión de seguridad y procedencia del documento. Se debe confirmar el alcance antes de escalar por vencimiento.",
+      "evidence": [
+        {
+          "claim": "title",
+          "quote": "Dispute log retention",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        },
+        {
+          "claim": "brand",
+          "quote": "Brand: Mastercard",
+          "file": "06_mercados_por_confirmar.md",
+          "page": null,
+          "section": "Dispute log retention",
+          "review": false
+        }
+      ],
+      "pending": [
+        {
+          "question": "¿En qué mercados aplica el mandato y en cuáles opera la empresa para esta marca?",
+          "ask_to": "Schemes"
+        },
+        {
+          "question": "¿El documento proviene del canal oficial? Se detectaron instrucciones dirigidas a la herramienta o material sensible excluido.",
+          "ask_to": "SecOps"
+        }
+      ]
+    },
+    {
+      "record_index": 4,
+      "mandate_id": "DEMO-VIS-04",
+      "mandate_title": "Fraud monitoring peer review",
+      "action": "El aviso recomienda incorporar elementos de monitoreo de fraude. Revisar la cláusula citada.",
+      "owner": "Riesgos",
+      "support": [],
+      "priority": "LOW",
+      "date": "2027-01-05",
+      "reason": "La acción requiere la revisión de exposición y controles de riesgo. El texto presenta el cambio como opcional o recomendado.",
+      "evidence": [
+        {
+          "claim": "optional_action",
+          "quote": "Acquirers may choose to add a weekly peer review to their fraud monitoring procedure.",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Fraud Monitoring",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-01-05",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        }
+      ],
+      "pending": []
+    },
+    {
+      "record_index": 4,
+      "mandate_id": "DEMO-VIS-04",
+      "mandate_title": "Fraud monitoring peer review",
+      "action": "Evaluar el beneficio de adoptar la recomendación y registrar la decisión.",
+      "owner": "Schemes",
+      "support": [
+        "Tecnología"
+      ],
+      "priority": "LOW",
+      "date": "2027-01-05",
+      "reason": "La acción requiere la interpretación y coordinación del cambio con la marca. El texto presenta el cambio como opcional o recomendado.",
+      "evidence": [
+        {
+          "claim": "audience",
+          "quote": "Audience: Acquirers",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "countries_in_footprint",
+          "quote": "Countries: Colombia",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-01-05",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        }
+      ],
+      "pending": []
+    },
+    {
+      "record_index": 4,
+      "mandate_id": "DEMO-VIS-04",
+      "mandate_title": "Fraud monitoring peer review",
+      "action": "Validar con Tecnología qué cambios y pruebas requieren los sistemas citados.",
+      "owner": "Tecnología",
+      "support": [],
+      "priority": "LOW",
+      "date": "2027-01-05",
+      "reason": "La acción requiere la revisión de sistemas, interfaces y pruebas. El texto presenta el cambio como opcional o recomendado.",
+      "evidence": [
+        {
+          "claim": "systems_impacted",
+          "quote": "Systems: Fraud Monitoring",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "optional_action",
+          "quote": "Acquirers may choose to add a weekly peer review to their fraud monitoring procedure.",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-01-05",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        }
+      ],
+      "pending": []
+    },
+    {
+      "record_index": 4,
+      "mandate_id": "DEMO-VIS-04",
+      "mandate_title": "Fraud monitoring peer review",
+      "action": "Consultar a Finanzas-Pricing la exposición económica y su fundamento documental.",
+      "owner": "Finanzas-Pricing",
+      "support": [],
+      "priority": "LOW",
+      "date": "2027-01-05",
+      "reason": "La acción requiere la validación de importes, tarifas o exposición económica. El texto presenta el cambio como opcional o recomendado.",
+      "evidence": [
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2027-01-05",
+          "file": "04_revision_fraude.md",
+          "page": null,
+          "section": "Fraud monitoring peer review",
+          "review": false
+        }
+      ],
+      "pending": [
+        {
+          "question": "¿Existe una penalización monetaria y cuál es el importe documentado?",
+          "ask_to": "Finanzas-Pricing"
+        }
+      ]
+    },
+    {
+      "record_index": 5,
+      "mandate_id": "DEMO-MC-05",
+      "mandate_title": "Statement opt-in confirmation",
+      "action": "Registrar el dictamen y reevaluarlo si cambia la operación o el alcance.",
+      "owner": "Schemes",
+      "support": [],
+      "priority": "INFO",
+      "date": "2026-12-12",
+      "reason": "La acción requiere la interpretación y coordinación del cambio con la marca. El mandato está fuera del alcance declarado.",
+      "evidence": [
+        {
+          "claim": "audience",
+          "quote": "Audience: Issuers",
+          "file": "05_alcance_emisor.md",
+          "page": null,
+          "section": "Statement opt-in confirmation",
+          "review": false
+        },
+        {
+          "claim": "countries_in_footprint",
+          "quote": "Countries: Colombia",
+          "file": "05_alcance_emisor.md",
+          "page": null,
+          "section": "Statement opt-in confirmation",
+          "review": false
+        },
+        {
+          "claim": "effective_date",
+          "quote": "Effective date: 2026-12-12",
+          "file": "05_alcance_emisor.md",
+          "page": null,
+          "section": "Statement opt-in confirmation",
+          "review": false
+        }
+      ],
+      "pending": []
+    }
+  ]
+}

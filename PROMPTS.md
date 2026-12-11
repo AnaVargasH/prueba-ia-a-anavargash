@@ -1,6 +1,6 @@
 # Cómo usé la IA en la Pista A
 
-Usé **OpenAI Codex** para leer y resumir la consigna y las referencias, y como apoyo para escribir y depurar el código de análisis, el panel local y la exportación. También me ayudó a preparar casos sintéticos, ejecutar pruebas y documentar los resultados.
+Usé **ChatGPT y Codex**, como asistente de programación, para leer y sintetizar la consigna y las referencias públicas, escribir y depurar el análisis en Python, mejorar el panel y construir las exportaciones. El apoyo incluyó casos sintéticos, pruebas automatizadas, validaciones de seguridad y documentación de resultados.
 
 ## Prompts clave
 
@@ -14,6 +14,12 @@ Usé **OpenAI Codex** para leer y resumir la consigna y las referencias, y como 
 
 ## Mi aporte
 
-Elegí la Pista A, aporté la consigna y definí qué debía incluir la entrega. Pedí comprobar documentos nuevos y confirmé que el material disponible consistía en el PDF con los enlaces públicos. A partir de esas decisiones se preparó la implementación con apoyo de IA.
+Elegí la Pista A, aporté la consigna y definí qué debía incluir la entrega. Pedí comprobar documentos nuevos y confirmé que el material disponible consistía en el PDF con los enlaces públicos. Para esta revisión indiqué prioridades de exactitud y seguridad, funciones del panel, colores, formato de los reportes y criterios de prueba. A partir de esas decisiones se preparó y verificó la implementación con asistencia de IA.
 
-En cada corrida, el programa aplica reglas de Python a los documentos y al perfil suministrados. El análisis se ejecuta localmente y funciona sin una cuenta o una clave de IA.
+## Revisión e integración semántica
+
+- «Implementa una arquitectura híbrida» con salida estructurada de Gemini, citas literales validadas, caché, modo local y alternativa ante errores.
+- «No alteres el esquema obligatorio» al añadir trazabilidad, responsables, chat y exportaciones. Las reglas de aplicabilidad, fechas y alertas quedan en Python.
+- «Utiliza pruebas simuladas» para errores, cuotas y red. Verifica por separado el panel en Chrome y los reportes exportados con documentos nuevos.
+
+Gemini quedó integrado mediante su SDK y se comprobó con respuestas simuladas. Tengo pendiente configurar mi propia clave y ejecutar la comprobación real. El uso de NotebookLM para investigar documentos públicos también queda pendiente de confirmar. El producto funciona en local desde el comando original de la prueba.

@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.lumina-cache/
 .env
 .env.*
 !.env.example

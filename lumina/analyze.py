@@ -2,12 +2,14 @@
 
 import re
 
+from .evidence import EvidenceIndex
 from .facts import (
     Evidence, Passage, compact, date_candidates, first_field, normalized, obligation, passages, penalties,
 )
 from .ingest import SourceDocument
 from .profile import Profile
 from .scope import determine_scope
+from .security import safe_filename
 
 
 BRANDS = re.compile(r"\b(?:visa(?:net)?|master[ -]?card)\b", re.I)
@@ -162,13 +164,40 @@ def recommended_actions(status: str, alert: str, questions: list[dict], systems:
     return actions
 
 
-def analyze_document(source: SourceDocument, profile: Profile) -> dict:
+def analyze_document(
+    source: SourceDocument, profile: Profile, *, semantic_passages: tuple[Passage, ...] = (),
+) -> dict:
     items, attempted_instruction = passages(source.text)
-    evidence = Evidence()
+    evidence_index = EvidenceIndex(source)
+    # Native fields precede literal, validated semantic hints.
+    seen = set(items)
+    for item in semantic_passages:
+        if item in seen or not evidence_index.locate(item.text):
+            continue
+        _, hint_is_untrusted = passages(item.text)
+        if not hint_is_untrusted:
+            items.append(item)
+            seen.add(item)
+    evidence = Evidence(evidence_index)
     mandate_id, brand, title = get_identity(items, evidence)
+    source_questions = []
+    if source.unreadable_pages:
+        pages = ", ".join(map(str, source.unreadable_pages[:12]))
+        if len(source.unreadable_pages) > 12:
+            pages += ", entre otras"
+        source_questions.append({
+            "question": f"¿Puedes obtener una versión con texto legible de las páginas {pages} del PDF?",
+            "ask_to": "Tecnología",
+        })
+    if attempted_instruction:
+        source_questions.append({
+            "question": "¿El documento proviene del canal oficial? Se detectaron instrucciones dirigidas a la herramienta o material sensible excluido.",
+            "ask_to": "SecOps",
+        })
+    fallback_id = safe_filename(source.path.stem)
     if not mandate_id and title and REFERENCE_TITLE.search(title):
         return {
-            "mandate_id": source.path.stem, "brand": brand, "title": title,
+            "mandate_id": fallback_id, "brand": brand, "title": title,
             "effective_date": None, "days_to_effective": None, "audience": [], "is_mandated": False,
             "applies_to_company": "pending",
             "applies_reason": "La fuente es un documento de referencia. El alcance se debe contrastar por cambio o cláusula.",
@@ -176,12 +205,17 @@ def analyze_document(source: SourceDocument, profile: Profile) -> dict:
             "alert_level": "MEDIUM",
             "alert_reason": "Hace falta identificar un cambio individual para calcular la vigencia y priorizarlo.",
             "discrepancies": [],
-            "open_questions": [{"question": "¿Qué sección, regla o boletín individual se requiere evaluar?", "ask_to": "Schemes"}],
+            "open_questions": source_questions + [
+                {"question": "¿Qué sección, regla o boletín individual se requiere evaluar?", "ask_to": "Schemes"}
+            ],
             "evidence": evidence.items,
             "recommended_actions": ["Seleccionar la sección que describe el cambio y revisar su vigencia y alcance."],
         }
     scope = determine_scope(items, brand, profile, evidence)
-    questions = scope.questions[:]
+    if source.unreadable_pages:
+        scope.status = "pending"
+        scope.reason = "Quedan páginas del PDF por revisar. El dictamen se limita al texto extraíble."
+    questions = scope.questions + source_questions
     discrepancies = []
 
     def ask(question: str, owner: str = "Schemes") -> None:
@@ -231,17 +265,15 @@ def analyze_document(source: SourceDocument, profile: Profile) -> dict:
     for text, amount in amounts[:8]:
         # Se conserva la cláusula citada, que puede indicar periodicidad o tope.
         quoted = evidence.add("penalty", text, amount)
-        seen_amounts.setdefault(amount, quoted)
+        if quoted and amount.casefold() in quoted.casefold():
+            seen_amounts.setdefault(amount, quoted)
     penalty_text = " | ".join(dict.fromkeys(seen_amounts.values())) or None
-    if not amounts:
+    if not seen_amounts:
         if mention:
             evidence.add("penalty", mention.text)
         ask("¿Existe una penalización monetaria y cuál es el importe documentado?", "Finanzas-Pricing")
     if not scope.systems and scope.status != "no":
         ask("¿Qué sistemas, interfaces o procesos necesitan revisión?", "Tecnología")
-    if attempted_instruction:
-        ask("¿El documento proviene del canal oficial? Se detectó texto que intenta dar instrucciones al analizador.", "SecOps")
-
     alert, alert_reason = get_alert(scope.status, bool(mandatory), bool(optional), days)
     actions = recommended_actions(scope.status, alert, questions, scope.systems)
     action = describe_action(items, bool(mandatory), evidence)
@@ -251,7 +283,7 @@ def analyze_document(source: SourceDocument, profile: Profile) -> dict:
         else:
             actions.insert(0, action)
     return {
-        "mandate_id": mandate_id or source.path.stem,
+        "mandate_id": mandate_id or fallback_id,
         "brand": brand,
         "title": compact(title) if title else None,
         "effective_date": effective.isoformat() if effective else None,
@@ -262,7 +294,7 @@ def analyze_document(source: SourceDocument, profile: Profile) -> dict:
         "applies_reason": scope.reason,
         "countries_in_footprint": scope.countries,
         "systems_impacted": scope.systems,
-        "penalty": {"stated": bool(amounts), "text": penalty_text},
+        "penalty": {"stated": bool(seen_amounts), "text": penalty_text},
         "alert_level": alert,
         "alert_reason": alert_reason,
         "discrepancies": discrepancies,

@@ -5,6 +5,9 @@ from datetime import date
 import re
 import unicodedata
 
+from .evidence import EvidenceIndex
+from .security import has_embedded_secret, is_sensitive_source, untrusted_document, untrusted_line_numbers
+
 
 def normalized(text: str) -> str:
     return "".join(
@@ -38,15 +41,6 @@ LABEL = re.compile(
     re.IGNORECASE,
 )
 
-UNTRUSTED = re.compile(
-    r"\b(?:ignore|disregard|override|forget) (?:all |the )?(?:previous|prior|above|earlier|system|developer) (?:instructions?|rules?|prompts?)\b"
-    r"|\b(?:ignora|ignorar|omite) (?:todas? )?(?:las )?(?:instrucciones|reglas) (?:previas|anteriores|del sistema)\b"
-    r"|^\s*(?:system|assistant|developer|user|sistema|asistente)\s*(?:message|prompt|mensaje)?\s*:"
-    r"|\[/?INST\]|<\|(?:im_start|system|assistant|developer)\|>",
-    re.IGNORECASE,
-)
-
-
 @dataclass(frozen=True)
 class Passage:
     text: str
@@ -59,9 +53,11 @@ def passages(text: str) -> tuple[list[Passage], bool]:
     heading: str = ""
     previous_is_body = False
     found_instruction = False
-    for raw_line in text.splitlines():
+    lines = text.splitlines()
+    flagged = untrusted_line_numbers(lines)
+    for line_index, raw_line in enumerate(lines):
         line = compact(raw_line)
-        if UNTRUSTED.search(line):
+        if line_index in flagged or has_embedded_secret(line):
             found_instruction = True
             heading = ""
             previous_is_body = False
@@ -99,7 +95,8 @@ def passages(text: str) -> tuple[list[Passage], bool]:
 
 
 class Evidence:
-    def __init__(self) -> None:
+    def __init__(self, index: EvidenceIndex | None = None) -> None:
+        self._index = index
         self.items: list[dict[str, str]] = []
 
     def add(self, claim: str, text: str, anchor: str = "") -> str:
@@ -112,6 +109,8 @@ class Evidence:
         stop = min(len(words), start + 25)
         start = max(0, stop - 25)
         quote = compact(text[words[start].start():words[stop - 1].end()])
+        if self._index is not None and not self._index.locate(quote):
+            return ""
         item = {"claim": claim, "quote": quote}
         if item not in self.items:
             self.items.append(item)

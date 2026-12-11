@@ -18,9 +18,17 @@ _DOCX_XML_LIMIT = 64 * 1024 * 1024
 
 
 @dataclass(frozen=True)
+class SourcePage:
+    number: int | None
+    text: str
+
+
+@dataclass(frozen=True)
 class SourceDocument:
     path: Path
     text: str
+    pages: tuple[SourcePage, ...] = ()
+    unreadable_pages: tuple[int, ...] = ()
 
 
 class IngestError(ValueError):
@@ -70,11 +78,7 @@ def load_documents(input_path: Path, *, skip_paths: tuple[Path, ...] = ()) -> li
     errors = []
     for path in paths:
         try:
-            raw_text = _read_document(path)
-            source_text = raw_text.replace("\r\n", "\n").replace("\r", "\n").strip()
-            if not source_text:
-                raise IngestError("El archivo no contiene texto legible.")
-            documents.append(SourceDocument(path, source_text))
+            documents.append(_read_document(path))
         except (IngestError, OSError) as exc:
             errors.append(f"{path}: {exc}")
 
@@ -83,12 +87,24 @@ def load_documents(input_path: Path, *, skip_paths: tuple[Path, ...] = ()) -> li
     return documents
 
 
-def _read_document(path: Path) -> str:
+def _clean_text(text: str) -> str:
+    return text.replace("\r\n", "\n").replace("\r", "\n").strip()
+
+
+def _read_document(path: Path) -> SourceDocument:
+    if path.suffix.lower() == ".pdf":
+        return _read_pdf(path)
+
+    text = _clean_text(_read_text_source(path))
+    if not any(character.isalnum() for character in text):
+        raise IngestError("El archivo no contiene texto legible.")
+    return SourceDocument(path, text)
+
+
+def _read_text_source(path: Path) -> str:
     suffix = path.suffix.lower()
     if suffix in {".txt", ".md", ".markdown"}:
         return _decode_text(path.read_bytes())
-    if suffix == ".pdf":
-        return _read_pdf(path)
     if suffix == ".docx":
         return _read_docx(path)
     if suffix == ".eml":
@@ -99,51 +115,80 @@ def _read_document(path: Path) -> str:
 
 
 def _decode_text(raw: bytes) -> str:
+    if raw.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
+        encoding = "utf-32"
+    elif raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        encoding = "utf-16"
+    else:
+        encoding = "utf-8-sig"
+    if encoding == "utf-8-sig" and b"\x00" in raw:
+        raise IngestError("El archivo parece binario. Guárdalo como texto UTF-8.")
     try:
-        if raw.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
-            return raw.decode("utf-32")
-        if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
-            return raw.decode("utf-16")
-        if b"\x00" in raw:
-            raise IngestError("El archivo parece binario. Guárdalo como texto UTF-8.")
-        return raw.decode("utf-8-sig")
+        text = raw.decode(encoding)
     except UnicodeDecodeError as exc:
+        if encoding != "utf-8-sig" or raw.startswith(b"\xef\xbb\xbf"):
+            raise IngestError("La codificación indicada en el archivo es inválida. Guárdalo como UTF-8.") from exc
         try:
-            return raw.decode("cp1252")
+            text = raw.decode("cp1252")
         except UnicodeDecodeError:
             raise IngestError("No se reconoce la codificación. Guarda el archivo como UTF-8.") from exc
+    if "\x00" in text:
+        raise IngestError("El archivo contiene caracteres nulos. Guárdalo como texto UTF-8.")
+    return text
 
 
 def _has_readable_pdf_text(text: str) -> bool:
     return any(character.isalpha() for character in text)
 
 
-def _read_pdf(path: Path) -> str:
+def _read_pdf(path: Path) -> SourceDocument:
     try:
         from pypdf import PdfReader
         from pypdf.errors import DependencyError, PdfReadError
     except ImportError as exc:
         raise IngestError("Para leer PDF instala las dependencias de requirements.txt.") from exc
 
+    damaged_pdf = (PdfReadError, ValueError, EOFError, KeyError, TypeError, IndexError, NotImplementedError, RecursionError)
+    pages = []
+    unreadable = []
     try:
         with path.open("rb") as stream:
             reader = PdfReader(stream)
             if reader.is_encrypted and not reader.decrypt(""):
                 raise IngestError("El PDF requiere contraseña. Abre una copia autorizada sin protección.")
-            pages = []
-            for page in reader.pages:
-                layout_text = page.extract_text(extraction_mode="layout") or ""
-                pages.append(layout_text if _has_readable_pdf_text(layout_text) else page.extract_text() or "")
+            for index in range(len(reader.pages)):
+                number = index + 1
+                try:
+                    page = reader.pages[index]
+                    text = _pdf_page_text(page, damaged_pdf)
+                    if not text and page.get("/Contents") is not None:
+                        unreadable.append(number)
+                except damaged_pdf:
+                    text = ""
+                    unreadable.append(number)
+                pages.append(SourcePage(number, text))
     except IngestError:
         raise
     except DependencyError as exc:
         raise IngestError("El PDF utiliza una protección que necesita un lector adicional. Abre una copia autorizada sin protección.") from exc
-    except (PdfReadError, ValueError, EOFError) as exc:
+    except damaged_pdf as exc:
         raise IngestError("No se pudo decodificar el PDF. Verifica que el archivo esté completo.") from exc
 
-    if not any(_has_readable_pdf_text(page) for page in pages):
+    text = "\n\n".join(page.text for page in pages if page.text)
+    if not text:
         raise IngestError("El PDF no tiene una capa de texto legible. Aplica OCR o usa la versión de texto.")
-    return "\n\n".join(pages)
+    return SourceDocument(path, text, tuple(pages), tuple(unreadable))
+
+
+def _pdf_page_text(page, damaged_pdf: tuple[type[Exception], ...]) -> str:
+    for mode in ("layout", "plain"):
+        try:
+            text = _clean_text(page.extract_text(extraction_mode=mode) or "")
+        except damaged_pdf:
+            continue
+        if _has_readable_pdf_text(text):
+            return text
+    return ""
 
 
 def _read_docx(path: Path) -> str:
@@ -153,7 +198,7 @@ def _read_docx(path: Path) -> str:
             if part.file_size > _DOCX_XML_LIMIT:
                 raise IngestError("El contenido textual del DOCX supera 64 MiB.")
             root = ElementTree.fromstring(archive.read(part))
-    except (BadZipFile, KeyError, RuntimeError, ElementTree.ParseError) as exc:
+    except (BadZipFile, KeyError, RuntimeError, NotImplementedError, ElementTree.ParseError) as exc:
         raise IngestError("No se pudo leer el DOCX. Abre el documento y vuelve a guardarlo como DOCX.") from exc
 
     lines = []

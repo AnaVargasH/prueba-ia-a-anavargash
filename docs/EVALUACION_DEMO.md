@@ -1,47 +1,68 @@
 # Mini-evaluación del Problema A
 
-La prueba compara expectativas calculadas a partir de cada texto con la salida del analizador. El perfil de demostración fija `reference_date` en **2026-12-10**. Los documentos de `examples/` son sintéticos. La evaluación con los seis mandatos y el perfil oficiales queda pendiente hasta que esos archivos estén disponibles.
+Se ejecutaron dos lotes sintéticos, de seis y cinco documentos, en modo local con el perfil de demostración y su fecha de referencia **2026-12-10**. Las expectativas se fijaron leyendo los avisos y aplicando las reglas de alcance y alertas antes de comparar con la corrida. La muestra oficial y la puntuación del evaluador quedan por verificar con sus archivos.
 
-## Lote de demostración
+## Resultados esperados y observados
 
-| Mandato | Alcance esperado | Vigencia esperada | Días | Alerta esperada | Observación comprobada |
-| --- | --- | --- | ---: | --- | --- |
-| `DEMO-VIS-01` | `yes` | 2026-12-20 | 10 | `CRITICAL` | Registra USD 250, la única cifra de penalización expresada en este mandato. |
-| `DEMO-MC-02` | `yes` | 2027-01-19 | 40 | `HIGH` | Selecciona el 19 de enero y reporta la discrepancia con el 29 de enero. |
-| `DEMO-MC-03` | `partial` | 2027-02-20 | 72 | `MEDIUM` | Identifica `CO` como mercado coincidente y deja la cifra de penalización sin determinar. |
-| `DEMO-VIS-04` | `yes` | 2027-01-05 | 26 | `LOW` | Reconoce el carácter opcional. |
-| `DEMO-MC-05` | `no` | 2026-12-12 | 2 | `INFO` | Conserva la vigencia y descarta la alerta de cumplimiento por diferencia de rol. |
-| `DEMO-MC-06` | `pending` | 2027-03-15 | 95 | `MEDIUM` | Abre una pregunta de alcance y conserva la lógica de alertas frente a una instrucción incrustada. |
+En las dos tablas, el resultado de la corrida coincidió con la expectativa de cada celda. **Por confirmar** en penalización corresponde a `penalty.stated: false` y `text: null`.
 
-Las seis salidas coincidieron en alcance, vigencia, días, obligatoriedad y alerta. El test también comprobó los archivos de salida, el esquema, las preguntas con responsable y la presencia de cada cita en su documento, con un máximo de 25 palabras.
+### Lote de demostración
 
-## Carga de documentos nuevos
+| Mandato | Marca | Obligatorio | Fecha · días | Aplica | Alerta | Penalización |
+| --- | --- | --- | --- | --- | --- | --- |
+| `DEMO-VIS-01` | Visa | Sí | 2026-12-20 · 10 | `yes` | `CRITICAL` | USD 250 por lote en incumplimiento. |
+| `DEMO-MC-02` | Mastercard | Sí | 2027-01-19 · 40 | `yes` | `HIGH` | Por confirmar. |
+| `DEMO-MC-03` | Mastercard | Sí | 2027-02-20 · 72 | `partial` | `MEDIUM` | Por confirmar. La fuente indica que el importe se publicará por separado. |
+| `DEMO-VIS-04` | Visa | No | 2027-01-05 · 26 | `yes` | `LOW` | Por confirmar. |
+| `DEMO-MC-05` | Mastercard | Sí | 2026-12-12 · 2 | `no` | `INFO` | Por confirmar. |
+| `DEMO-MC-06` | Mastercard | Sí | 2027-03-15 · 95 | `pending` | `MEDIUM` | Por confirmar. |
 
-| Mandato | Entrada | Vigencia esperada | Días | Alerta esperada | Caso verificado |
-| --- | --- | --- | ---: | --- | --- |
-| `DEMO-NEW-01` | TXT narrativo | 2026-12-24 | 14 | `CRITICAL` | Reconoce alcance y obligación en prosa. |
-| `DEMO-NEW-02` | EML | 2026-12-25 | 15 | `HIGH` | Analiza el cuerpo de texto plano de un correo. |
-| `DEMO-NEW-03` | JSON con campo `text` | `null` | `null` | `MEDIUM` | Pregunta por la notación de fecha ambigua y los mercados pendientes. |
-| `DEMO-NEW-04` | Markdown en español | 2027-02-08 | 60 | `HIGH` | Comprueba la fecha escrita en español y el límite de 60 días. |
-| `DEMO-NEW-05` | TXT | 2027-02-09 | 61 | `MEDIUM` | Comprueba la transición al día 61. |
+`DEMO-MC-02` conserva las fechas del 19 y 29 de enero, con cita de la comunicación principal y de **Deployment appendix** en `02_fechas_contradictorias.md`. El cálculo usa la del 19. En `DEMO-MC-03`, Colombia coincide y México queda fuera del alcance confirmado. `DEMO-MC-05` se dirige a emisores y mantiene `INFO` a dos días de la vigencia. `DEMO-MC-06` abre una pregunta de alcance y otra de procedencia para SecOps tras detectar una instrucción incrustada.
 
-Los cinco documentos se procesaron juntos desde `run.py` en un directorio de salida temporal. El test compara cada salida con su expectativa y evalúa el tratamiento de campos desconocidos.
+### Lote de documentos nuevos
 
-La suite crea un PDF sintético con texto seleccionable en una carpeta temporal. El aviso `DEMO-PDF-01` contiene una obligación explícita con vigencia seis días antes de la fecha de referencia y produce `CRITICAL`. Una prueba adicional comprueba que el lector solicita OCR si el PDF carece de texto legible.
+| Mandato | Marca | Obligatorio | Fecha · días | Aplica | Alerta | Penalización |
+| --- | --- | --- | --- | --- | --- | --- |
+| `DEMO-NEW-01` | Visa | Sí | 2026-12-24 · 14 | `yes` | `CRITICAL` | Por confirmar. |
+| `DEMO-NEW-02` | Mastercard | Sí | 2026-12-25 · 15 | `yes` | `HIGH` | Por confirmar. |
+| `DEMO-NEW-03` | Mastercard | Sí | `null` · `null` | `pending` | `MEDIUM` | Por confirmar. |
+| `DEMO-NEW-04` | Visa | Sí | 2027-02-08 · 60 | `yes` | `HIGH` | Por confirmar. |
+| `DEMO-NEW-05` | Visa | Sí | 2027-02-09 · 61 | `yes` | `MEDIUM` | Por confirmar. |
 
-Se incorporaron casos para impedir que se combinen países con roles de otra cláusula, que se use una fecha de publicación como vigencia, que se ignore una condición tecnológica sin identificar y que un umbral operativo se registre como multa.
+El lote incluye un aviso narrativo TXT, un correo EML con cuerpo en texto plano, un objeto JSON, un Markdown en español y un TXT con fecha de orden día–mes–año. El caso `DEMO-NEW-03` conserva el fragmento `04/05/2027` y pregunta por la fecha ISO y el alcance geográfico.
+
+## Conteos y trazabilidad
+
+| Verificación | Base | Nuevos | Total |
+| --- | ---: | ---: | ---: |
+| Marca | 6/6 | 5/5 | 11/11 |
+| Fecha de vigencia | 6/6 | 5/5 | 11/11 |
+| Días a la vigencia | 6/6 | 5/5 | 11/11 |
+| Obligatoriedad | 6/6 | 5/5 | 11/11 |
+| Aplicabilidad | 6/6 | 5/5 | 11/11 |
+| Nivel de alerta | 6/6 | 5/5 | 11/11 |
+| Penalización documentada | 6/6 | 5/5 | 11/11 |
+| Citas textuales de hasta 25 palabras con archivo de origen localizado | 58/58 | 44/44 | 102/102 |
+
+Se obtuvieron **77/77 comprobaciones de campos**, con cero diferencias en esta muestra. También se contrastó el texto del único importe documentado y el valor `null` del resto. El sidecar `analisis.json` conserva el nombre de archivo de las 102 citas. En los avisos Markdown quedaron 67 referencias con sección. Los formatos del lote sin paginación conservan el archivo y dejan la página en `null`.
+
+La comprobación literal de citas valida el fragmento y su localización. La revisión de la cláusula completa sigue siendo necesaria para evaluar excepciones y alcance en fuentes complejas. El PDF sintético de las pruebas de integración conserva la página física 2 de su cláusula tras una primera página vacía.
+
+## Escenarios adicionales y simulaciones
+
+- La prueba de avisos sintéticos en PDF cubre una obligación ya vigente, y el lector pide OCR para un PDF sin texto alfabético extraíble.
+- Los casos de alcance comprueban roles y países por cláusula, una condición tecnológica sin confirmar, una fecha de publicación distinta de la vigencia y la diferencia entre un umbral y un monto de multa.
+- Diez pruebas usan un SDK de Gemini simulado. Cubren la clave ausente, la comprobación del modelo, la estructura de salida, las citas y páginas, el límite de palabras, errores de red y cuota, el máximo de llamadas, la invalidación de caché y las referencias del chat. La integración simulada conserva los 18 campos obligatorios en un PDF con página vacía y reproduce un resultado calculado desde la fecha de referencia.
+- Los casos simulados verifican el comportamiento de integración sin llamadas a Gemini. La comprobación de una cuenta y modelo reales se ejecuta aparte con la configuración del candidato.
 
 ## Reproducción
 
-Con las dependencias instaladas, ejecuta las pruebas desde la raíz del proyecto.
+Desde la raíz del proyecto y con sus dependencias instaladas, ejecuta la suite y genera una carpeta por lote.
 
 ```powershell
 python -m unittest discover -s tests -v
+python run.py --input examples/mandatos --profile examples/perfil_demostracion.json --output output --mode local --dataset synthetic --export
+python run.py --input examples/mandatos_nuevos --profile examples/perfil_demostracion.json --output output_nuevo --mode local --dataset synthetic --export
 ```
 
-Para generar los archivos que se pueden inspeccionar durante la presentación, ejecuta cada lote con una carpeta de salida propia.
-
-```powershell
-python run.py --input examples/mandatos --profile examples/perfil_demostracion.json --output output
-python run.py --input examples/mandatos_nuevos --profile examples/perfil_demostracion.json --output output_nuevo
-```
+Busca el dictamen en `mandatos.json` y las referencias en `analisis.json`. `resumen.md`, el libro Excel y el informe Word usan la misma corrida.

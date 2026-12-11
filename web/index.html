@@ -3,92 +3,213 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#142c3d">
-    <title>Lumina · Análisis de mandatos</title>
+    <meta name="theme-color" content="#F5F8FC">
+    <title>Lumina Mandate Intelligence</title>
     <link rel="stylesheet" href="/style.css">
+    <script src="/search.js" defer></script>
     <script src="/app.js" defer></script>
 </head>
 <body>
-    <header class="masthead">
-        <div class="masthead-inner">
-            <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Lumina</div>
-            <span class="workspace">Panel local</span>
-        </div>
-    </header>
+    <a class="skip-link" href="#main-content">Ir al contenido</a>
+    <div class="shell">
+        <aside class="rail">
+            <a class="wordmark" href="#inicio" aria-label="Lumina Mandate Intelligence, inicio">
+                <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span><strong>Lumina</strong><small>Mandate Intelligence</small></span>
+            </a>
+            <nav aria-label="Secciones del panel">
+                <a href="#inicio" data-view="inicio" aria-current="page"><span aria-hidden="true">◫</span>Inicio</a>
+                <a href="#explorar" data-view="explorar"><span aria-hidden="true">▤</span>Explorar mandatos</a>
+                <a href="#alertas" data-view="alertas"><span aria-hidden="true">◇</span>Alertas</a>
+                <a href="#areas" data-view="areas"><span aria-hidden="true">⊞</span>Áreas responsables</a>
+                <a href="#evidencias" data-view="evidencias"><span aria-hidden="true">❞</span>Evidencias</a>
+                <a href="#consultas" data-view="consultas"><span aria-hidden="true">◌</span>Consultas inteligentes</a>
+                <a href="#reportes" data-view="reportes"><span aria-hidden="true">⇩</span>Reportes</a>
+                <a href="#configuracion" data-view="configuracion"><span aria-hidden="true">⚙</span>Configuración</a>
+            </nav>
+            <div class="rail-status"><span class="status-dot" aria-hidden="true"></span>Panel de trabajo local</div>
+        </aside>
 
-    <main class="container">
-        <header class="page-head">
-            <div>
-                <h1>Análisis de mandatos</h1>
-                <p>Consulta vigencias, aplicabilidad y evidencia de cada documento.</p>
-            </div>
-            <div class="exports" id="exports" hidden aria-label="Exportar informe">
-                <button id="download-json" class="button secondary" type="button">JSON</button>
-                <button id="download-summary" class="button secondary" type="button">Resumen MD</button>
-                <button id="download-xlsx" class="button primary" type="button">Descargar Excel</button>
-            </div>
-        </header>
+        <div class="workspace">
+            <header class="topbar">
+                <form class="global-search" id="search-form" role="search">
+                    <span class="search-icon" aria-hidden="true"></span>
+                    <label class="sr-only" for="search">Buscar en los mandatos</label>
+                    <input type="search" id="search" placeholder="Busca mandatos, marcas, países o alertas" autocomplete="off" disabled>
+                </form>
+                <div class="topbar-actions">
+                    <span id="processor-chip" class="badge mode" hidden></span>
+                    <button class="button primary" id="open-upload" type="button"><span aria-hidden="true">＋</span> Nuevo análisis</button>
+                </div>
+            </header>
 
-        <div class="layout">
-            <aside class="sidebar">
-                <section class="card intake" aria-labelledby="intake-title">
-                    <h2 id="intake-title">Nuevo análisis</h2>
-                    <form id="upload-form">
-                        <div class="field">
-                            <label for="documents">Documentos</label>
-                            <input type="file" id="documents" name="documents" accept=".pdf,.docx,.txt,.md,.markdown,.eml,.json" aria-describedby="document-help" multiple required>
-                            <p class="field-help" id="document-help">PDF, DOCX, TXT, Markdown, EML o JSON. Hasta 50 archivos.</p>
-                            <ul class="file-list" id="selected-documents" hidden></ul>
-                        </div>
-                        <div class="field">
-                            <label for="profile">Perfil de empresa</label>
-                            <input type="file" id="profile" name="profile" accept=".json,application/json" aria-describedby="profile-help">
-                            <p class="field-help" id="profile-help">Archivo JSON con el alcance de operación.</p>
-                        </div>
-                        <button class="button primary submit" type="submit" id="submit">Analizar documentos</button>
-                        <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
-                    </form>
-                </section>
-                <section class="card context" id="run-context" aria-labelledby="context-title" hidden>
-                    <h2 id="context-title">Informe activo</h2>
-                    <p id="source-label"></p>
-                    <ul class="file-list" id="source-files" hidden></ul>
-                </section>
-            </aside>
+            <main class="container" id="main-content">
+                <header class="page-head">
+                    <div>
+                        <h1 id="view-title" tabindex="-1">Vista ejecutiva</h1>
+                        <p id="view-description"></p>
+                    </div>
+                    <a class="button secondary" href="#reportes" id="review-reports" hidden>Ver reportes</a>
+                </header>
 
-            <div class="workspace-content">
+                <div class="lot-context" id="run-context" hidden>
+                    <div><span>Fuente del lote</span><strong id="source-label"></strong></div>
+                    <div><span>Fecha de referencia</span><strong id="reference-label"></strong></div>
+                    <div><span>Procesamiento</span><strong id="mode-label"></strong></div>
+                    <div><span>Gemini</span><strong id="gemini-label"></strong></div>
+                </div>
+                <details class="warnings" id="run-warnings" hidden><summary>Observaciones del análisis</summary><ul id="warnings-list"></ul></details>
+                <p class="form-status run-status" id="run-status" role="status" hidden></p>
+
                 <section class="card empty" id="empty-state" aria-live="polite">
-                    <div class="empty-icon" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <div class="empty-icon" aria-hidden="true">▤</div>
                     <h2 id="empty-title">Cargando informe</h2>
                     <p id="empty-description"></p>
+                    <button class="button primary" type="button" id="empty-upload" hidden>Elegir documentos</button>
                 </section>
 
-                <div id="results" hidden>
-                    <div class="metrics" id="metrics" aria-label="Indicadores del análisis"></div>
-                    <section class="card list-card" aria-labelledby="results-title">
-                        <div class="list-head">
-                            <div>
-                                <h2 id="results-title">Mandatos analizados</h2>
-                                <p id="result-count" role="status"></p>
-                            </div>
-                            <div class="filters">
-                                <label class="sr-only" for="search">Buscar por título, ID o marca</label>
-                                <input type="search" id="search" placeholder="Buscar mandato">
-                                <label class="sr-only" for="alert-filter">Filtrar por nivel</label>
-                                <select id="alert-filter"><option value="">Todas las alertas</option></select>
-                            </div>
-                        </div>
-                        <div id="mandate-list" class="mandate-list"></div>
-                        <p id="no-results" class="no-results" hidden>Sin coincidencias con estos filtros.</p>
-                    </section>
+                <div class="view" id="overview" data-panel="inicio" hidden>
+                    <section class="metrics" id="metrics" aria-label="Indicadores del análisis"></section>
+                    <div class="overview-grid">
+                        <section class="card chart-card" aria-labelledby="severity-title">
+                            <h2 id="severity-title">Distribución por criticidad</h2>
+                            <div id="severity-chart" class="chart"></div>
+                        </section>
+                        <section class="card due-card" aria-labelledby="due-title">
+                            <div class="card-head"><h2 id="due-title">Próximas vigencias</h2><span class="badge">Hasta 60 días</span></div>
+                            <div id="upcoming-list" class="due-list"></div>
+                        </section>
+                    </div>
+                    <div class="overview-grid secondary-grid">
+                        <section class="card chart-card"><h2>Marcas</h2><div id="brand-chart" class="chart"></div></section>
+                        <section class="card chart-card"><h2>Aplicabilidad</h2><div id="scope-chart" class="chart"></div></section>
+                    </div>
+                    <section class="signals" aria-label="Verificaciones del lote" id="signals"></section>
+                </div>
 
+                <div class="view" data-panel="explorar" hidden>
+                    <div class="card explorer">
+                        <header class="card-head list-head">
+                            <div><h2>Mandatos analizados</h2><p id="result-count" role="status"></p></div>
+                            <div class="view-actions">
+                                <details class="columns" id="column-picker"><summary class="button secondary">Columnas</summary><div id="column-options" class="column-options"></div></details>
+                                <button class="button secondary" type="button" id="toggle-filters" aria-expanded="false" aria-controls="filters">Filtros</button>
+                            </div>
+                        </header>
+                        <form id="filters" class="filters" hidden>
+                            <label>Marca<select name="brand" id="filter-brand"><option value="">Todas</option></select></label>
+                            <label>Criticidad<select name="level" id="alert-filter"><option value="">Todas</option></select></label>
+                            <label>País<select name="country" id="filter-country"><option value="">Todos</option></select></label>
+                            <label>Aplicabilidad<select name="scope" id="filter-scope"><option value="">Todas</option></select></label>
+                            <label>Área vinculada<select name="area" id="filter-area"><option value="">Todas</option></select></label>
+                            <label>Obligatorio<select name="mandatory"><option value="">Todos</option><option value="yes">Sí</option><option value="no">No</option></select></label>
+                            <label>Penalización documentada<select name="penalty"><option value="">Todas</option><option value="yes">Sí</option><option value="no">Sin mención</option></select></label>
+                            <label>Discrepancias<select name="conflict"><option value="">Todas</option><option value="yes">Con discrepancias</option><option value="no">Sin discrepancias</option></select></label>
+                            <label>Vigencia desde<input type="date" name="from" aria-describedby="filter-error"></label>
+                            <label>Vigencia hasta<input type="date" name="to" aria-describedby="filter-error"></label>
+                            <p id="filter-error" class="form-status error" role="status" hidden></p>
+                        </form>
+                        <div class="active-filters" id="active-filters" hidden><div id="filter-chips"></div><button class="text-button" type="button" id="clear-filters">Limpiar filtros</button></div>
+                        <div class="table-size" id="mandate-list"></div>
+                        <p id="no-results" class="no-results" hidden>Sin coincidencias con la búsqueda y filtros actuales.</p>
+                    </div>
+                </div>
+
+                <div class="view" data-panel="alertas" hidden><div class="section-stack" id="alert-list"></div></div>
+
+                <div class="view" data-panel="areas" hidden>
+                    <div class="card view-toolbar"><label for="owner-filter">Responsable propuesto</label><select id="owner-filter"><option value="">Todas las áreas</option></select><span id="owner-count" class="muted" role="status"></span></div>
+                    <div class="section-stack" id="area-list"></div>
+                </div>
+
+                <div class="view" data-panel="evidencias" hidden><div class="section-stack" id="evidence-list"></div></div>
+
+                <div class="view" data-panel="consultas" hidden>
+                    <section class="card chat-card" aria-labelledby="chat-title">
+                        <h2 id="chat-title">Consulta documental</h2>
+                        <p class="muted" id="chat-mode-help">La búsqueda local está disponible y usa los resultados del lote activo.</p>
+                        <div class="chat-suggestions" aria-label="Preguntas de ejemplo">
+                            <button type="button" class="button secondary" data-question="¿Qué mandatos tienen alerta crítica?">Alertas críticas</button>
+                            <button type="button" class="button secondary" data-question="¿Qué penalizaciones están documentadas?">Penalizaciones</button>
+                            <button type="button" class="button secondary" data-question="¿Qué fechas de vigencia debo revisar?">Fechas de vigencia</button>
+                        </div>
+                        <div id="transcript" class="transcript" aria-live="polite" aria-relevant="additions"></div>
+                        <form id="chat-form" class="chat-form">
+                            <label class="sr-only" for="chat-question">Pregunta sobre el lote activo</label>
+                            <textarea id="chat-question" rows="2" maxlength="700" required placeholder="Pregunta sobre obligaciones, fechas, responsables o países"></textarea>
+                            <div class="chat-options">
+                                <label for="chat-mode" class="sr-only">Modo de consulta</label>
+                                <select id="chat-mode"><option value="local">Consulta local</option><option value="auto">Automático</option><option value="gemini">Gemini</option></select>
+                                <label class="consent" id="chat-consent" hidden><input type="checkbox" id="chat-allow"> Autorizo enviar la pregunta y fragmentos pertinentes a Gemini.</label>
+                                <button type="submit" class="button primary" id="chat-submit">Consultar</button>
+                            </div>
+                            <p class="form-status" id="chat-status" role="status" hidden></p>
+                        </form>
+                    </section>
+                </div>
+
+                <div class="view" data-panel="reportes" hidden>
+                    <section class="card report-card" aria-labelledby="export-title">
+                        <h2 id="export-title">Descargar resultados</h2>
+                        <form id="export-form" class="export-form">
+                            <label>Alcance<select id="export-scope"><option value="all">Lote completo</option><option value="filtered">Resultados filtrados</option></select></label>
+                            <label>Formato<select id="export-format"><option value="xlsx">Excel · XLSX</option><option value="docx">Informe ejecutivo · Word</option><option value="md">Resumen ejecutivo · Markdown</option><option value="json">Datos · JSON</option></select></label>
+                            <button type="submit" class="button primary" id="export-submit">Descargar</button>
+                        </form>
+                        <p id="export-count" class="muted"></p>
+                        <p id="export-status" class="form-status" role="status" hidden></p>
+                    </section>
                     <details class="card summary-card" id="report-summary" hidden>
-                        <summary>Resumen ejecutivo</summary>
-                        <pre id="summary-text"></pre>
+                        <summary>Vista previa del resumen Markdown</summary><pre id="summary-text"></pre>
                     </details>
                 </div>
-            </div>
+
+                <div class="view" data-panel="configuracion" hidden>
+                    <section class="card config-card" aria-labelledby="config-title">
+                        <div class="card-head"><h2 id="config-title">Procesamiento</h2><span id="config-chip" class="badge">Consultando</span></div>
+                        <dl class="details-grid" id="config-details"></dl>
+                        <p id="config-help" class="muted">La comprobación de Gemini envía una solicitud de prueba sin documentos.</p>
+                        <button type="button" class="button secondary" id="check-gemini" disabled>Comprobar conexión</button>
+                        <p class="form-status" id="config-status" role="status" hidden></p>
+                    </section>
+                    <section class="card config-card" id="lot-info" hidden>
+                        <h2>Lote activo</h2>
+                        <dl class="details-grid" id="lot-details"></dl>
+                        <details id="lot-files" hidden><summary>Archivos del lote</summary><ul class="file-list" id="lot-file-list"></ul></details>
+                    </section>
+                </div>
+            </main>
         </div>
-    </main>
+    </div>
+
+    <dialog id="upload-dialog" class="dialog" aria-labelledby="upload-title">
+        <div class="dialog-head"><h2 id="upload-title">Nuevo análisis</h2><button type="button" class="close-button" data-close="upload-dialog" aria-label="Cerrar carga">×</button></div>
+        <form id="upload-form" class="upload-form">
+            <div class="field">
+                <label for="documents">Documentos</label>
+                <input type="file" id="documents" name="documents" accept=".pdf,.docx,.txt,.md,.markdown,.eml,.json" aria-describedby="document-help" multiple required>
+                <p class="field-help" id="document-help">PDF, DOCX, TXT, Markdown, EML o JSON. Hasta 50 archivos.</p>
+                <ul class="file-list" id="selected-documents" hidden></ul>
+            </div>
+            <div class="field">
+                <label for="profile">Perfil de empresa</label>
+                <input type="file" id="profile" name="profile" accept=".json,application/json" aria-describedby="profile-help">
+                <p class="field-help" id="profile-help">Archivo JSON con el alcance de operación.</p>
+            </div>
+            <div class="two-fields">
+                <label>Origen del lote<select name="dataset" id="dataset"><option value="unspecified">Sin clasificar</option><option value="synthetic">Sintético</option><option value="public">Fuente pública</option><option value="official">Paquete del evaluador</option></select></label>
+                <label>Modo de análisis<select name="mode" id="analysis-mode"><option value="local">Local</option><option value="auto">Automático</option><option value="gemini">Gemini</option></select></label>
+            </div>
+            <p class="field-help" id="analysis-mode-help">El procesamiento local conserva los documentos en este equipo.</p>
+            <label id="upload-consent" class="consent" hidden><input type="checkbox" id="allow-external"> Autorizo enviar fragmentos necesarios de este lote a Gemini. Verifiqué que puedo compartirlos.</label>
+            <p class="form-status" id="form-status" role="status" hidden></p>
+            <div class="dialog-actions"><button type="button" class="button secondary" data-close="upload-dialog">Cerrar</button><button class="button primary" type="submit" id="submit">Analizar documentos</button></div>
+        </form>
+    </dialog>
+
+    <dialog id="detail-dialog" class="dialog detail-dialog" aria-labelledby="detail-title">
+        <div class="dialog-head"><h2 id="detail-title">Detalle del mandato</h2><button type="button" class="close-button" data-close="detail-dialog" aria-label="Cerrar detalle">×</button></div>
+        <div id="detail-content" class="detail-content"></div>
+    </dialog>
 </body>
 </html>

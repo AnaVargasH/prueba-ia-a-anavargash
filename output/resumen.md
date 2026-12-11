@@ -1,6 +1,6 @@
 # Resumen ejecutivo · Lumina Pay (perfil de demostración)
 
-Fecha de referencia **2026-12-10**. Se analizaron **6** documentos.
+Fecha de referencia **2026-12-10**. **6** mandatos · Lote sintético de demostración · Procesamiento local.
 
 **1 CRITICAL** · **1 HIGH** · **2 MEDIUM** · **1 LOW** · **1 INFO**
 
@@ -13,13 +13,13 @@ Fecha de referencia **2026-12-10**. Se analizaron **6** documentos.
 | LOW | DEMO-VIS-04 · Fraud monitoring peer review | Aplica (CO) | 2027-01-05 (+26 días) | El aviso recomienda incorporar elementos de monitoreo de fraude. Revisar la cláusula citada. |
 | INFO | DEMO-MC-05 · Statement opt-in confirmation | Fuera de alcance (CO) | 2026-12-12 (+2 días) | Registrar el dictamen y reevaluarlo si cambia la operación o el alcance. |
 
-## Lectura por mandato
+## Prioridades y puntos de revisión
 
-- **DEMO-VIS-01**. La marca, los roles y los mercados expresos coinciden con el perfil. La obligación entra en vigor en 10 días. El mandato pide incorporar elementos de campos y referencias y autorización de pagos. Revisar la cláusula citada. El archivo indica un importe de penalización. Ver la cláusula en el JSON.
-- **DEMO-MC-02**. La marca, los roles y los mercados expresos coinciden con el perfil. La obligación entra en vigor en 40 días. Hay una discrepancia para verificar.
-- **DEMO-MC-03**. Coincide parte de la operación. Mercados coincidentes: CO. Roles coincidentes: acquirer. En los roles o mercados coincidentes, la obligación entra en vigor en 72 días.
-- **DEMO-MC-06**. Falta confirmar información de alcance entre el documento y el perfil. Se debe confirmar el alcance antes de escalar por vencimiento.
-- **DEMO-VIS-04**. La marca, los roles y los mercados expresos coinciden con el perfil. El texto presenta el cambio como opcional o recomendado.
-- **DEMO-MC-05**. Los roles explícitos del mandato no coinciden con los roles del perfil. El mandato está fuera del alcance declarado.
+- **DEMO-VIS-01**. El mandato pide incorporar elementos de campos y referencias y autorización de pagos. Revisar la cláusula citada. El archivo indica un importe de penalización. Ver la cláusula en el JSON.
+- **DEMO-MC-02**. El mandato pide generar elementos de disputas y contracargos. Revisar la cláusula citada. Hay una discrepancia para verificar.
+- **DEMO-MC-03**. El mandato pide reportar elementos de archivos y reportes y conciliación. Revisar la cláusula citada.
+- **DEMO-MC-06**. Cláusula que requiere revisión: «Acquirers must retain the updated dispute log for the markets listed in a forthcoming annex.»
+- **DEMO-VIS-04**. El aviso recomienda incorporar elementos de monitoreo de fraude. Revisar la cláusula citada.
+- **DEMO-MC-05**. Los roles explícitos del mandato no coinciden con los roles del perfil.
 
-El detalle y las citas están en `mandatos.json`.
+Dictámenes en `mandatos.json`. Citas con localizador y responsables propuestos en `analisis.json`.

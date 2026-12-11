@@ -280,12 +280,12 @@
         "ask_to": "Schemes"
       },
       {
-        "question": "¿Existe una penalización monetaria y cuál es el importe documentado?",
-        "ask_to": "Finanzas-Pricing"
+        "question": "¿El documento proviene del canal oficial? Se detectaron instrucciones dirigidas a la herramienta o material sensible excluido.",
+        "ask_to": "SecOps"
       },
       {
-        "question": "¿El documento proviene del canal oficial? Se detectó texto que intenta dar instrucciones al analizador.",
-        "ask_to": "SecOps"
+        "question": "¿Existe una penalización monetaria y cuál es el importe documentado?",
+        "ask_to": "Finanzas-Pricing"
       }
     ],
     "evidence": [
